@@ -3,7 +3,7 @@
 FXNews displays raw event-quality scores in the latest-five message list:
 
 ```text
-YYYY-MM-DD HH:MM:SS - SYMBOL TIMEFRAME UP|DOWN - NN%
+YYYY-MM-DD HH:MM:SS - SYMBOL  TF  DIR   NN%
 ```
 
 The first line is reserved for activity status, for example:
@@ -14,7 +14,7 @@ FXNews - LIVE | scan=252 ok=28 bad=0 act=1 8.4ms 15:35:45
 
 No empty placeholders are displayed. The live view leaves one empty spacer row above the status line and one empty spacer row before the signal messages.
 
-The status line uses the current chart line color, and signal messages are white. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
+The status line uses the current chart line color, and signal messages are white. Dashboard labels use a fixed-width font and signal rows are padded into stable columns for symbol, timeframe, direction, and score. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
 
 Signal messages are shown only at `75%` or higher. The visible message list refreshes at most every 10 seconds, sorts by displayed percentage descending, and suppresses repeated `symbol + timeframe + direction` rows when only the percentage changes.
 
