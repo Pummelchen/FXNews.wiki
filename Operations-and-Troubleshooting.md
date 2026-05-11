@@ -2,10 +2,10 @@
 
 ## Expected Dashboard
 
-The chart shows an empty spacer row, one activity/status line, another spacer row, then the latest five real signal messages. Empty placeholders are not shown. The status line uses the chart's line color, while signal messages are white and spaced for readability.
+The chart shows an empty spacer row, one activity/status line, another spacer row, then the latest five real signal messages. Empty placeholders are not shown. The status line uses the chart's line color, while signal messages are white and spaced for readability. Long rows are fitted to the chart width with `...`; the full text remains available in the object tooltip.
 
 ```text
-FXNews - BREAKOUT RADAR | LIVE scanning 252 profiles | valid=28 invalid=0 active=1 | scan 8.4ms | 2026-05-16 15:35:45
+FXNews - LIVE | scan=252 ok=28 bad=0 act=1 8.4ms 15:35:45
 2026-05-16 15:35:45 - EURUSD M15 UP - 75%
 2026-05-16 15:32:10 - GBPJPY H1 DOWN - 78%
 ```

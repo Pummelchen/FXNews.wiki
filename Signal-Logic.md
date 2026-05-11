@@ -9,12 +9,12 @@ YYYY-MM-DD HH:MM:SS - SYMBOL TIMEFRAME UP|DOWN - NN%
 The first line is reserved for activity status, for example:
 
 ```text
-FXNews - BREAKOUT RADAR | LIVE scanning 252 profiles | valid=28 invalid=0 active=1 | scan 8.4ms | 2026-05-16 15:35:45
+FXNews - LIVE | scan=252 ok=28 bad=0 act=1 8.4ms 15:35:45
 ```
 
 No empty placeholders are displayed. The live view leaves one empty spacer row above the status line and one empty spacer row before the signal messages.
 
-The status line uses the current chart line color, and signal messages are white.
+The status line uses the current chart line color, and signal messages are white. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
 
 Signal messages are shown only at `75%` or higher. The visible message list refreshes at most every 10 seconds, sorts by displayed percentage descending, and suppresses repeated `symbol + timeframe + direction` rows when only the percentage changes.
 
