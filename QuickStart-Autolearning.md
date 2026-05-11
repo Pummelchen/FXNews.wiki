@@ -63,7 +63,7 @@ AutotuneMinSignals = 100
 HistoricalLookbackDays = 90
 ```
 
-The report compares current inputs with the best candidate and shows improvement statistics. Prefer candidates that improve several metrics together:
+The report compares current runtime settings with the best candidate and shows improvement statistics. Prefer candidates that improve several metrics together:
 
 - higher 30 minute average R;
 - better target-first rate;
@@ -73,9 +73,11 @@ The report compares current inputs with the best candidate and shows improvement
 
 Avoid candidates that only improve one metric while reducing sample count too much.
 
-## 4. Apply Recommended Settings Manually
+## 4. Review Applied Runtime Settings
 
-Autotune cannot rewrite MT5 input parameters at runtime because MQL5 inputs are read-only. Apply the recommended settings manually in the indicator input dialog.
+Autotune cannot rewrite MT5 input parameters because MQL5 inputs are read-only. FXNews therefore copies the tunable inputs into runtime global variables during startup. When Autotune finds a better candidate with enough samples, it updates those runtime copies automatically and the current indicator session continues in LIVE mode with the optimized values.
+
+No manual apply step is needed for the current attached indicator session. The optimized runtime copies are not written to disk and are not permanent MT5 input values. If you detach/reload the indicator or restart MT5, the runtime copies are initialized from the input dialog again.
 
 Typical settings Autotune may influence:
 
@@ -93,7 +95,7 @@ Keep execution gates strict unless you have a clear broker-specific reason to lo
 
 ## 5. Re-Validate Out Of Sample
 
-After applying the suggested settings, run Validation again on a different window where possible:
+After Autotune applies runtime settings, run Validation again on a different window where possible:
 
 - first pass: last 90 days;
 - second pass: shorter recent window, such as 30 days;
@@ -132,4 +134,4 @@ Run Autotune again when the market regime or broker feed changes:
 - before trading a new symbol basket;
 - before expanding to many timeframes.
 
-Use Autotune to guide inputs, then always validate again. The best live configuration is the one that remains stable across broker data, sessions, symbols, and recent history.
+Use Autotune to adjust the current runtime settings, then always validate again. The best live configuration is the one that remains stable across broker data, sessions, symbols, and recent history.

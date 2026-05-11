@@ -65,6 +65,6 @@ Scanning many pairs across many timeframes increases the number of profiles. Wit
 
 For brokers with wider spreads, raise `MaxSpreadPips` carefully and watch whether false signals increase during rollovers or thin liquidity.
 
-Use `FXNEWS_MODE_VALIDATION` when you want a backtest report from MT5's M1 history database. Use `FXNEWS_MODE_AUTOTUNE` to compare a small parameter set against the current inputs. These historical modes do not write files; they write detailed reports to the MT5 Journal and show only a completion message on the chart.
+Use `FXNEWS_MODE_VALIDATION` when you want a backtest report from MT5's M1 history database. Use `FXNEWS_MODE_AUTOTUNE` to compare a small parameter set against the current runtime settings. Autotune can update the runtime setting copies for the active indicator session and then continue in LIVE mode. These historical modes do not write files; they write detailed reports to the MT5 Journal and show only a completion message on the chart.
 
 FXNews intentionally has no CSV logging or calibration-file inputs. The score remains a raw alert-quality score and must be validated through MT5 Journal historical reports and manual forward observation.

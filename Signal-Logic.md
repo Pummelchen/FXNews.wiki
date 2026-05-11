@@ -95,6 +95,6 @@ Preferred score buckets are `60-64`, `65-69`, `70-74`, `75-79`, `80-84`, and `85
 
 ## Autotune Mode
 
-`FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current inputs and a small practical candidate set. The report shows the best candidate, the current baseline, and improvement in 30 minute R, hit rate, profit-factor proxy, and score edge.
+`FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current runtime settings and a small practical candidate set. The report shows the best candidate, the current baseline, and improvement in 30 minute R, hit rate, profit-factor proxy, and score edge.
 
-Autotune reports recommended effective settings. It does not permanently rewrite MT5 inputs, because MQL5 input variables are read-only at runtime and the project intentionally avoids writing settings files.
+Autotune reports the best effective settings and applies them to FXNews runtime global setting copies when the sample count is sufficient and the candidate improves the objective. It does not permanently rewrite MT5 input parameters, because MQL5 input variables are read-only at runtime and the project intentionally avoids writing settings files. Reloading the indicator initializes the runtime copies from the input dialog again.
