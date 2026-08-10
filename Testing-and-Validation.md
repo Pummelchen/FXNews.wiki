@@ -1,0 +1,48 @@
+# Testing and Validation
+
+FXNews currently has no repository-local automated test framework or CI workflow. Source changes require manual MetaEditor and MetaTrader 5 validation. Record what was actually run; do not treat static review as a successful compile or runtime test.
+
+## Minimum Validation
+
+| Change type | Required checks |
+| --- | --- |
+| Wiki or README only | Review links, spelling, source consistency, and staged files |
+| Any `FXNews.mq5` change | Compile in MetaEditor and record errors and warnings |
+| Startup or input handling | Attach with valid defaults and verify intended invalid-input rejection |
+| Scoring or state | Run a Live scan in a demo terminal and inspect reasons, caps, state transitions, and cooldowns |
+| Dashboard | Verify status, optional diagnostics, active rows, history fallback, tooltips, resizing, and cleanup |
+| Alerts | Test only the changed opt-in channel and verify duplicate suppression |
+| Calendar | Test with calendar context disabled and enabled when MT5 data is available |
+| Historical logic | Run Validation and/or Autotune and inspect the complete Journal report |
+
+## Manual Scenarios
+
+### Compile and Startup
+
+Open `FXNews.mq5` in MetaEditor and compile it. Attach the compiled indicator to a chart in a demo or non-production terminal with default settings. Confirm the status line appears, no trade operation occurs, and no unexpected file is created.
+
+### Symbol and Timeframe Parsing
+
+Test comma, semicolon, and whitespace-separated symbol lists, duplicate entries, unavailable symbols, and broker suffix/prefix variants. Test every supported timeframe token: `M1`, `M5`, `M15`, `M30`, `H1`, `H4`, `H8`, `H12`, and `D1`. Unsupported tokens should be skipped and valid symbol/timeframe profiles should initialize once.
+
+### Scoring and State
+
+In a safe terminal, enable `DebugScoreBreakdown` and `DebugPrintToJournal` when detailed inspection is needed. Confirm block and cap reasons match the observed data, active signals expire according to configuration, failed and valid cooldowns are respected, and the score is never presented as a guaranteed probability.
+
+### Dashboard
+
+Confirm row 1 shows activity status, row 2 follows `ShowDiagnosticsPanel`, and active rows begin at row 3. Verify `MaxDashboardRows`, `ShowSessionOnDashboard`, `ShowOnlyGroupLeaders`, and `ShowBlockedSignalsDebug`. With no displayable active row, confirm recent signals appear as the fallback. Resize the chart to test truncation and tooltips, then remove the indicator and confirm its chart objects are deleted.
+
+### Historical Modes
+
+With sufficient broker M1 history, run `FXNEWS_MODE_VALIDATION` and inspect signal count, bucket quality, average R, target-first and stop-first rates, profit-factor proxy, and score edge. Run `FXNEWS_MODE_AUTOTUNE` when candidate-selection logic changes; verify that only effective runtime copies change and that the session continues in Live mode afterward.
+
+## Environment-Sensitive Areas
+
+- Broker symbol naming and Market Watch availability.
+- Gaps or limited depth in M1 and tick history.
+- `CopyRates` and `CopyTicks` performance.
+- MT5 economic-calendar availability.
+- Chart font and object rendering across terminal builds and display settings.
+
+The exact supported MetaTrader 5 and MetaEditor build range is not declared, so record the tested terminal build when validating a release.

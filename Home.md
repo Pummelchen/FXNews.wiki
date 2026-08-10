@@ -19,3 +19,14 @@ FXNews is a chart-only MetaTrader 5 custom indicator that scans a basket of FX s
 - [Configuration](Configuration)
 - [Signal Logic](Signal-Logic)
 - [Operations and Troubleshooting](Operations-and-Troubleshooting)
+- [Architecture](Architecture)
+- [Development Guide](Development-Guide)
+- [Testing and Validation](Testing-and-Validation)
+- [Safety and Security](Safety-and-Security)
+- [Known Limitations](Known-Limitations)
+
+## Project Structure
+
+The product is intentionally compact. `FXNews.mq5` contains the complete indicator implementation, while `.gitignore` prevents MetaTrader build and runtime artifacts from entering source control. There is no package manager, database, container setup, automated test harness, or CI workflow in the repository.
+
+The source code is the authority when this wiki and the implementation disagree. User-visible behavior, settings, safety boundaries, and validation procedures should be updated here whenever the indicator changes.

@@ -1,6 +1,8 @@
 # Signal Logic
 
-FXNews displays raw event-quality scores in the latest-five message list:
+FXNews displays current active candidates as ranked dashboard rows. A row includes the symbol, scan timeframe, direction, rounded raw score, session, event age, spread-to-ATR cost, calendar state, correlation-group role, and compact reason tags. Full explanatory text is available in the row tooltip.
+
+When no current candidate qualifies for display, the dashboard falls back to as many as five recent signals in this compact format:
 
 ```text
 YYYY-MM-DD HH:MM:SS - SYMBOL  TF  DIR   NN%
@@ -12,11 +14,11 @@ The first line is reserved for activity status, for example:
 FXNews - LIVE | scan=252 ok=28 bad=0 act=1 8.4ms 15:35:45
 ```
 
-No empty placeholders are displayed. The live view leaves one empty spacer row above the status line and one empty spacer row before the signal messages.
+No empty placeholders are displayed. Row 0 remains empty, row 1 contains activity status, row 2 is reserved for optional diagnostics, and signal rows begin at row 3.
 
 The status line uses the current chart line color, and signal messages are white. Dashboard labels use a fixed-width font and signal rows are padded into stable columns for symbol, timeframe, direction, and score. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
 
-Signal messages are shown only at `75%` or higher. The visible message list refreshes at most every 10 seconds, sorts by displayed percentage descending, and suppresses repeated `symbol + timeframe + direction` rows when only the percentage changes.
+Current active rows use `MinDisplayConfidence`, are ranked by score, group leadership, execution quality, freshness, and spread cost, and are limited by `MaxDashboardRows`. `ShowOnlyGroupLeaders` can hide correlated members, and `ShowBlockedSignalsDebug` can expose blocked candidates for troubleshooting. The recent-history fallback keeps at most five entries at `75%` or higher, refreshes at most every 10 seconds, sorts by displayed percentage, and suppresses repeated `symbol + timeframe + direction` entries.
 
 The percentage is an alert-ranking score, not a guaranteed win probability and not an automatic entry instruction. Disk-based calibration and CSV logging are intentionally disabled.
 
@@ -36,7 +38,7 @@ The raw component blend is mapped into a 0-100 score, then capped by hard practi
 
 ## Status
 
-- `RAW`: chart-only raw composite score. This is the internal score status; the compact latest-five message text only shows the percentage.
+- `RAW`: chart-only raw composite score. Active rows show this label; compact history rows show only the percentage.
 
 Historical validation and autotune reports can help judge whether higher raw buckets are outperforming lower raw buckets for the current broker/feed. FXNews does not read calibration files and does not write score logs.
 
