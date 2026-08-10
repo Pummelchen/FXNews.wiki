@@ -45,10 +45,16 @@ Each symbol/timeframe combination is represented by a `SymbolProfile`. Profiles 
 
 Output is limited to chart label objects, optional sound alerts, optional MT5 push notifications, and Journal lines for diagnostics or historical reports. Autotune changes effective runtime copies only; reloading the indicator restores values from the input dialog.
 
+## Historical Model Boundary
+
+Validation and Autotune use a separate bar-based scorer in `BuildHistoricalSignalScore()`. It reconstructs timeframe bars from M1 history and approximates breakout, impulse, execution, local directional flow, regime, and outcome behavior. It does not replay the full Live pipeline: historical scoring does not reproduce live `CopyTicks` quality, cross-symbol basket currency strength, economic-calendar context, quote age, tick gaps, or session-aware rolling baselines. It also evaluates its bar-derived breakout and impulse candidates through a dedicated historical execution model instead of reproducing every Live engine and strict-gate toggle exactly.
+
+Historical reports are therefore robustness and parameter-comparison tools, not exact replays of Live signals. Differences between historical and Live output are expected and must be evaluated with manual forward observation.
+
 ## External Dependencies
 
 - MetaTrader 5 and MetaEditor.
-- Broker-provided symbols, quotes, tick history, and M1/timeframe history.
+- Broker-provided symbols, quotes, tick history, and M1, M5, M15, and scan-timeframe history.
 - MT5's built-in economic calendar when calendar context is enabled.
 - Terminal notification configuration when push alerts are enabled.
 

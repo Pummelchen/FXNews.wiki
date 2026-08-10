@@ -47,3 +47,4 @@ Review `RunHistoricalOperatingMode()`, `RunHistoricalBacktest()`, historical sco
 - Keep chart-object names scoped through the indicator's per-chart prefix.
 - Do not commit `*.ex5`, logs, tester output, profiles, caches, or temporary files.
 - Update the wiki when behavior, settings, safety boundaries, validation, or operating procedures change.
+- Complete the [Release Checklist](Release-Checklist) before publishing a production revision.

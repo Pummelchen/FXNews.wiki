@@ -6,7 +6,7 @@ FXNews currently has no repository-local automated test framework or CI workflow
 
 | Change type | Required checks |
 | --- | --- |
-| Wiki or README only | Review links, spelling, source consistency, and staged files |
+| Wiki or README only | Check links, spelling, source consistency, input coverage, terminology, and staged files |
 | Any `FXNews.mq5` change | Compile in MetaEditor and record errors and warnings |
 | Startup or input handling | Attach with valid defaults and verify intended invalid-input rejection |
 | Scoring or state | Run a Live scan in a demo terminal and inspect reasons, caps, state transitions, and cooldowns |
@@ -23,7 +23,7 @@ Open `FXNews.mq5` in MetaEditor and compile it. Attach the compiled indicator to
 
 ### Symbol and Timeframe Parsing
 
-Test comma, semicolon, and whitespace-separated symbol lists, duplicate entries, unavailable symbols, and broker suffix/prefix variants. Test every supported timeframe token: `M1`, `M5`, `M15`, `M30`, `H1`, `H4`, `H8`, `H12`, and `D1`. Unsupported tokens should be skipped and valid symbol/timeframe profiles should initialize once.
+Test comma, semicolon, newline, and tab-separated symbol lists, duplicate entries, unavailable symbols, and broker suffix/prefix variants. Test every supported timeframe token: `M1`, `M5`, `M15`, `M30`, `H1`, `H4`, `H8`, `H12`, and `D1`, including numeric and `PERIOD_` forms. Unsupported tokens should be skipped and valid symbol/timeframe profiles should initialize once.
 
 ### Scoring and State
 
@@ -37,6 +37,18 @@ Confirm row 1 shows activity status, row 2 follows `ShowDiagnosticsPanel`, and a
 
 With sufficient broker M1 history, run `FXNEWS_MODE_VALIDATION` and inspect signal count, bucket quality, average R, target-first and stop-first rates, profit-factor proxy, and score edge. Run `FXNEWS_MODE_AUTOTUNE` when candidate-selection logic changes; verify that only effective runtime copies change and that the session continues in Live mode afterward.
 
+Historical mode is a bar-based approximation, not an exact Live replay. Confirm that test conclusions do not assume live tick quality, basket currency strength, calendar context, quote age, tick gaps, session-aware rolling baselines, or every Live engine/strict-gate toggle were reproduced. A shorter lookback ending at the latest closed bar is a recent-window robustness check, not a true out-of-sample test.
+
+### Documentation Validation
+
+For README or wiki changes:
+
+1. Compare every behavior claim and input default with current `FXNews.mq5`.
+2. Verify that every source input appears in the Configuration reference.
+3. Check internal wiki links and public README links.
+4. Scan for obsolete page names and unsupported claims.
+5. Confirm that `FXNews.mq5` is unchanged for a documentation-only task.
+
 ## Environment-Sensitive Areas
 
 - Broker symbol naming and Market Watch availability.
@@ -46,3 +58,5 @@ With sufficient broker M1 history, run `FXNEWS_MODE_VALIDATION` and inspect sign
 - Chart font and object rendering across terminal builds and display settings.
 
 The exact supported MetaTrader 5 and MetaEditor build range is not declared, so record the tested terminal build when validating a release.
+
+Use the [Release Checklist](Release-Checklist) for the final production gate.

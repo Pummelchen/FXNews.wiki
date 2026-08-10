@@ -1,21 +1,21 @@
 # FXNews Wiki
 
-FXNews is a chart-only MetaTrader 5 custom indicator that scans a basket of FX symbols/timeframes and displays fresh breakout signals on the chart. It is designed for manual traders who want fast awareness across many pairs without opening 50 charts.
+FXNews is a chart-only MetaTrader 5 custom indicator for discretionary FX market monitoring. From one attached chart, it scans a configurable basket of currency pairs and timeframes and ranks fresh breakout and impulse events for manual review.
 
-## Core Guarantees
+## Product Boundaries
 
-- No auto-trading.
-- No order placement, position management, or trade execution logic.
-- No file logging, CSV writing, or calibration-file reading.
-- No external news feed.
-- No `WebRequest`.
-- No DLLs.
-- Chart messages plus MT5 Journal reports for Validation and Autotune only.
+- No order placement, position management, or trade execution.
+- No file logging, CSV output, calibration files, or settings persistence.
+- No external feeds, `WebRequest`, sockets, databases, or DLL imports.
+- Optional sound and terminal push notifications are disabled by default.
+- Scores are event-quality rankings, not probabilities, recommendations, or guarantees.
+
+FXNews writes chart labels during Live operation. Validation and Autotune write detailed reports to the MT5 Journal. Optional live diagnostics and score-debug settings can also write Journal entries.
 
 ## Main Pages
 
-- [QuickStart: Autolearning Before Live Use](QuickStart-Autolearning)
 - [Installation](Installation)
+- [Validation and Autotune](Validation-and-Autotune)
 - [Configuration](Configuration)
 - [Signal Logic](Signal-Logic)
 - [Operations and Troubleshooting](Operations-and-Troubleshooting)
@@ -23,6 +23,7 @@ FXNews is a chart-only MetaTrader 5 custom indicator that scans a basket of FX s
 - [Development Guide](Development-Guide)
 - [Testing and Validation](Testing-and-Validation)
 - [Safety and Security](Safety-and-Security)
+- [Release Checklist](Release-Checklist)
 - [Known Limitations](Known-Limitations)
 
 ## Project Structure

@@ -11,7 +11,7 @@ YYYY-MM-DD HH:MM:SS - SYMBOL  TF  DIR   NN%
 The first line is reserved for activity status, for example:
 
 ```text
-FXNews - LIVE | scan=252 ok=28 bad=0 act=1 8.4ms 15:35:45
+FXNews - LIVE | scan=252 ok=252 bad=0 act=1 8.4ms 15:35:45
 ```
 
 No empty placeholders are displayed. Row 0 remains empty, row 1 contains activity status, row 2 is reserved for optional diagnostics, and signal rows begin at row 3.
@@ -95,8 +95,12 @@ This mode does not write CSV logs or report files. The report includes signal co
 
 Preferred score buckets are `60-64`, `65-69`, `70-74`, `75-79`, `80-84`, and `85+`.
 
+### Historical-model limitations
+
+Historical scoring is an M1-bar approximation, not an exact replay of the Live scanner. It uses reconstructed timeframe bars, historical spread values, tick volume, and local directional movement. It does not reproduce live tick-history quality, cross-symbol basket currency strength, economic-calendar state, quote age, tick gaps, or session-aware rolling baselines. Its bar-derived breakout, impulse, and execution rules also do not mirror every Live engine or strict-gate toggle. Use its results to compare score buckets and fixed parameter candidates, then confirm behavior through forward observation in a demo or non-production terminal.
+
 ## Autotune Mode
 
-`FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current runtime settings and a small practical candidate set. The report shows the best candidate, the current baseline, and improvement in 30 minute R, hit rate, profit-factor proxy, and score edge.
+`FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current historical parameter baseline and eight fixed candidates. The report shows the best candidate, the current baseline, and differences in 30-minute R, target-first rate, profit-factor proxy, and score edge.
 
-Autotune reports the best effective settings and applies them to FXNews runtime global setting copies when the sample count is sufficient and the candidate improves the objective. It does not permanently rewrite MT5 input parameters, because MQL5 input variables are read-only at runtime and the project intentionally avoids writing settings files. Reloading the indicator initializes the runtime copies from the input dialog again.
+Autotune applies the best candidate to runtime setting copies only when the sample count reaches `AutotuneMinSignals` and the objective exceeds the current baseline. It does not learn continuously, fit an unrestricted model, or permanently rewrite MT5 inputs. Reloading the indicator restores values from the input dialog.

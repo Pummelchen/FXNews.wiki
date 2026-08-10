@@ -1,70 +1,181 @@
 # Configuration
 
-## Important Inputs
+This page documents every input currently declared by `FXNews.mq5`. Defaults shown here match the source. Settings changed by Autotune are session-only unless they are entered manually in the MetaTrader input dialog or saved through MetaTrader's normal input-set workflow.
 
-- `OperatingMode`: `FXNEWS_MODE_LIVE`, `FXNEWS_MODE_VALIDATION`, or `FXNEWS_MODE_AUTOTUNE`. Default `FXNEWS_MODE_LIVE`.
-- `SymbolsToScan`: comma-separated FX list.
-- `TimeframesToScan`: comma-separated timeframe list. Default `M1,M5,M15,M30,H1,H4,H8,H12,D1`.
-- `ScanIntervalSeconds`: score recalculation interval. Default `1`.
-- `DisplayUpdateSeconds`: dashboard refresh throttle. Default `5`.
-- `MinDisplayConfidence`: minimum score displayed. Default `60`.
-- `StrongAlertConfidence`: strong alert threshold. Default `70`.
-- `RangeLookbackM1`: completed bars used for each scan-timeframe breakout range. Default `30`.
-- `ATRPeriod`: ATR window. Default `14`.
-- `MaxSpreadPips`: hard spread rejection. Default `5`.
-- `UseTechnicalBreakoutEngine`: enables scan-timeframe range breakout scoring.
-- `UseImpulseBreakoutEngine`: enables impulse scoring.
-- `UseCurrencyStrength`: enables basket confirmation.
-- `UseStrictExecutionGate`: blocks severe quote, spread, tick-gap, and spread-to-ATR problems before scoring. Default `true`.
-- `MaxSpreadToAtrRatio`: maximum spread cost versus ATR under strict gating. Default `0.45`.
-- `MaxTickGapSeconds`: maximum tick gap under strict gating. Default `8`.
-- `MaxSpreadZScore`: maximum robust spread z-score under strict gating. Default `3`.
-- `MinHoldSecondsForHighScore`: outside-range hold time before higher breakout scores are allowed. Default `3`.
-- `FullHoldScoreSeconds`: hold time for full hold credit. Default `12`.
-- `MaxOverextensionAtr`: breakout overextension cap threshold. Default `1.8`.
-- `MinImpulseZForSignal`: minimum robust impulse z-score. Default `1.25`.
-- `MaxExhaustionAtr`: impulse exhaustion cap threshold. Default `2.2`.
-- `UseTickRateScoring`: includes snapshot-derived tick-rate support. Default `true`.
-- `UseRobustCurrencyStrength`: uses spread-aware inverse-volatility basket weighting. Default `true`.
-- `UseEconomicCalendarContext`: enables optional built-in MT5 economic calendar context. Default `false`.
-- `BlockImmediatelyBeforeHighImpactNews`: blocks the final minutes before high-impact calendar releases when calendar context is enabled. Default `false`.
-- `UseMultiTimeframeContextCaps`: caps scores when M5/M15 context rejects the direction. Default `true`.
-- `OutcomeHorizonMinutes1` / `OutcomeHorizonMinutes2` / `OutcomeHorizonMinutes3`: historical validation horizons. Defaults `5`, `15`, and `30`.
-- `OutcomeTargetAtr`: validation/autotune target distance in ATR. Default `0.50`.
-- `OutcomeStopAtr`: validation/autotune stop distance in ATR. Default `0.35`.
-- `UseSessionAwareBaselines`: keeps separate spread/tick/ATR/range baselines by session. Default `true`.
-- `BaselineLookbackSamples`: rolling baseline memory. Default `500`.
-- `MinBaselineSamples`: samples before session baseline z-scores are trusted. Default `50`.
-- `ShowSessionOnDashboard`: includes the current trading-session name in active dashboard rows. Default `true`.
-- `AsiaStartHourServer` / `AsiaEndHourServer`: Asia session hour range in broker server time. Default `0` to `7`.
-- `LondonStartHourServer` / `LondonEndHourServer`: London session hour range in broker server time. Default `7` to `16`.
-- `NewYorkStartHourServer` / `NewYorkEndHourServer`: New York session hour range in broker server time. Default `13` to `22`.
-- `LondonNYOverlapStartHourServer` / `LondonNYOverlapEndHourServer`: overlap session hour range in broker server time. Default `13` to `16`.
-- `MaxDashboardRows`: maximum number of active signal rows shown below the reserved dashboard rows. Default `12`; valid range `1` to `37`.
-- `ShowOnlyGroupLeaders`: hides correlated group members. Default `false`.
-- `ShowBlockedSignalsDebug`: can display blocked candidates for troubleshooting. Default `false`.
-- `SignalTTLSeconds`: active signal time-to-live. Default `180`.
-- `ExpireOldSignals`: expires stale active signals. Default `true`.
-- `SignalConfirmationMode`: `CONFIRM_LIVE_TICK`, `CONFIRM_BAR_CLOSE`, or `CONFIRM_HYBRID`. Default `CONFIRM_HYBRID`.
-- `UseCopyTicksForImpulse`: uses MT5 tick history quality checks for impulse scoring. Default `true`.
-- `CopyTicksLookbackSeconds`: tick history lookback. Default `60`.
-- `MinCopyTicksForGoodQuality`: minimum valid ticks for good quality. Default `12`.
-- `ShowDiagnosticsPanel`: shows a dedicated diagnostics row below the status line. Default `false`. Diagnostics remain available in the status-line tooltip when disabled.
-- `PrintDiagnosticsEveryMinute`: prints diagnostics to the Journal. Default `false`.
-- `HistoricalLookbackDays`: closed M1 history window for Validation and Autotune. Default `90`.
-- `HistoricalStepMinutes`: M1 simulation step size. Default `1`.
-- `HistoricalWarmupBars`: minimum M1 warmup bars before historical scoring starts. Default `500`.
-- `HistoricalMaxSignalsPerProfile`: cap per symbol/timeframe profile during historical simulation. Default `250`.
-- `AutotuneMinSignals`: minimum samples before an autotune candidate is trusted. Default `100`.
+## Operating Mode and Scan Scope
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `OperatingMode` | `FXNEWS_MODE_LIVE` | Selects Live scanning, historical Validation, or fixed-candidate Autotune. |
+| `SymbolsToScan` | 28-pair basket shown below | Symbols used to build scan profiles. Accepts comma, semicolon, newline, or tab separators. Entries are deduplicated case-insensitively. |
+| `TimeframesToScan` | `M1,M5,M15,M30,H1,H4,H8,H12,D1` | Scan timeframes. Accepts the same separators plus numeric or `PERIOD_` forms. Unsupported and duplicate timeframes are skipped. |
+| `ScanIntervalSeconds` | `1` | Timer interval for market refresh, scoring, state updates, grouping, and alerts. |
+| `DisplayUpdateSeconds` | `5` | Minimum interval between full dashboard rebuilds. The activity line may update between full rebuilds. |
+| `MinDisplayConfidence` | `60.0` | Minimum active-signal score shown on the dashboard and baseline threshold used by historical mode. |
+| `StrongAlertConfidence` | `70.0` | Strong-signal threshold used by confirmation, directional selection, reversal handling, and strong-alert upgrades. Must be at least `MinDisplayConfidence`. |
+
+Default symbol basket:
+
+```text
+EURUSD,GBPUSD,USDJPY,USDCHF,AUDUSD,NZDUSD,USDCAD,
+EURJPY,GBPJPY,EURGBP,EURAUD,EURNZD,EURCAD,EURCHF,
+GBPAUD,GBPNZD,GBPCAD,GBPCHF,AUDJPY,NZDJPY,CADJPY,
+CHFJPY,AUDNZD,AUDCAD,AUDCHF,NZDCAD,NZDCHF,CADCHF
+```
+
+## Breakout Structure
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `RangeLookbackM1` | `30` | Completed scan-timeframe bars used to construct the breakout range. |
+| `ATRPeriod` | `14` | ATR lookback used for normalization and execution-cost checks. |
+| `BreakoutBufferATR` | `0.10` | ATR fraction used as one component of the breakout buffer. |
+| `MinBreakoutBufferPips` | `1.0` | Absolute minimum breakout buffer in pips. |
+| `UseTechnicalBreakoutEngine` | `true` | Enables range-breakout structure scoring. |
+| `MinHoldSecondsForHighScore` | `3` | Minimum outside-range hold time before higher breakout scores are available. |
+| `FullHoldScoreSeconds` | `12` | Outside-range hold time required for full hold credit. |
+| `MaxOverextensionAtr` | `1.8` | ATR extension at which breakout overextension penalties and caps begin. |
+
+The effective breakout buffer is the greatest of spread multiplied by `1.20`, ATR multiplied by `BreakoutBufferATR`, and `MinBreakoutBufferPips`.
+
+## Execution and Rollover Controls
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `MaxSpreadPips` | `5.0` | Absolute spread rejection threshold. |
+| `MaxSpreadMedianMultiplier` | `2.5` | Maximum spread relative to the recent median spread. |
+| `MaxQuoteAgeSeconds` | `15` | Maximum quote age before the quote is treated as stale. |
+| `UseStrictExecutionGate` | `true` | Enables spread-to-ATR, tick-gap, and spread-z hard gates. |
+| `MaxSpreadToAtrRatio` | `0.45` | Maximum spread cost as a fraction of ATR under strict gating. |
+| `MaxTickGapSeconds` | `8.0` | Maximum accepted tick gap under strict gating. |
+| `MaxSpreadZScore` | `3.0` | Maximum robust spread z-score under strict gating. |
+| `IgnoreRolloverTime` | `true` | Blocks signals during the configured broker-server rollover window. |
+| `RolloverStartHourServer` | `23` | Rollover window start hour in broker server time. |
+| `RolloverEndHourServer` | `1` | Rollover window end hour in broker server time. A start later than the end creates an overnight window. |
+
+Severe execution failures block a signal. Mediocre but permitted execution can cap the displayed score.
+
+## Impulse and Tick Quality
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `UseImpulseBreakoutEngine` | `true` | Enables impulse scoring. |
+| `MinImpulseZForSignal` | `1.25` | Minimum robust directional speed z-score for an impulse candidate. |
+| `MaxExhaustionAtr` | `2.2` | ATR extension at which impulse exhaustion penalties begin. |
+| `UseTickRateScoring` | `true` | Includes snapshot-derived tick-rate support in impulse scoring. |
+| `UseCopyTicksForImpulse` | `true` | Uses MT5 tick history to assess sample quality. |
+| `CopyTicksLookbackSeconds` | `60` | Tick-history lookback window. |
+| `MinCopyTicksForGoodQuality` | `12` | Minimum valid ticks required for `TICK_OK` quality. |
+
+## Currency Flow and Multi-Timeframe Context
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `UseCurrencyStrength` | `true` | Enables configured-basket currency-flow confirmation. |
+| `UseRobustCurrencyStrength` | `true` | Uses spread-aware inverse-volatility weighting for basket strength. |
+| `MinBasketAgreementForHighScore` | `0.60` | Minimum weighted basket agreement required for unrestricted high scores. |
+| `MinDirectionalEdgeForHighScore` | `0.20` | Minimum base-versus-quote directional strength edge for unrestricted high scores. |
+| `UseMultiTimeframeContextCaps` | `true` | Enables M5 and M15 directional-rejection score caps. |
+| `M5RejectAtr` | `-0.35` | M5 ATR-normalized directional threshold used for strong rejection. |
+| `M15RejectAtr` | `-0.25` | M15 ATR-normalized directional threshold used for strong rejection. |
+
+## Economic Calendar
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `UseEconomicCalendarContext` | `false` | Enables context from MT5's built-in economic calendar. |
+| `CalendarLookbackMinutes` | `10` | Past-event window used to detect recently released events. |
+| `CalendarLookaheadMinutes` | `30` | Future-event window used to detect nearby scheduled events. |
+| `CalendarHighImpactOnly` | `true` | Ignores lower-impact events when calendar context is enabled. |
+| `BlockImmediatelyBeforeHighImpactNews` | `false` | Enables a hard block immediately before qualifying high-impact events. |
+| `CalendarPreNewsBlockMinutes` | `3` | Duration of the optional pre-event hard-block window. |
+
+Calendar data comes only from MetaTrader 5. Availability depends on the terminal and broker environment.
+
+## Signal Lifecycle and Alerts
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `FailedSignalCooldownSeconds` | `120` | Cooldown after a fast failure. |
+| `ValidSignalCooldownSeconds` | `180` | Cooldown after a valid signal. Historical mode converts this value to whole M1 bars. |
+| `SignalTTLSeconds` | `180` | Active-signal time to live. |
+| `ExpireOldSignals` | `true` | Enables expiry of stale active signals. |
+| `SignalConfirmationMode` | `CONFIRM_HYBRID` | Selects live-tick, bar-close, or hybrid confirmation. |
+| `EnableSoundAlert` | `false` | Plays `alert.wav` when an alert is sent. |
+| `EnablePushNotification` | `false` | Sends an MT5 terminal push notification when an alert is sent. |
+
+Push notifications require terminal-level notification configuration. Keep both alert channels disabled until signal frequency and duplicate suppression have been validated.
+
+## Session Baselines
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `UseSessionAwareBaselines` | `true` | Maintains separate rolling baselines for Asia, London, New York, overlap, rollover, and other periods. |
+| `BaselineLookbackSamples` | `500` | Maximum rolling sample memory used by session baselines. |
+| `MinBaselineSamples` | `50` | Samples required before session-specific z-scores are trusted. |
+| `ShowSessionOnDashboard` | `true` | Includes the current session name in active dashboard rows. |
+| `AsiaStartHourServer` | `0` | Asia session start hour in broker server time. |
+| `AsiaEndHourServer` | `7` | Asia session end hour in broker server time. |
+| `LondonStartHourServer` | `7` | London session start hour in broker server time. |
+| `LondonEndHourServer` | `16` | London session end hour in broker server time. |
+| `NewYorkStartHourServer` | `13` | New York session start hour in broker server time. |
+| `NewYorkEndHourServer` | `22` | New York session end hour in broker server time. |
+| `LondonNYOverlapStartHourServer` | `13` | London/New York overlap start hour in broker server time. |
+| `LondonNYOverlapEndHourServer` | `16` | London/New York overlap end hour in broker server time. |
+
+Session hours should use the broker's server clock. The source does not validate these hour values, so use the conventional `0` through `23` range.
+
+## Dashboard and Diagnostics
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `MaxDashboardRows` | `12` | Maximum signal rows rendered below the reserved dashboard rows. Valid range: `1` through `37`. |
+| `ShowOnlyGroupLeaders` | `false` | Hides correlated group members from active rows. |
+| `ShowBlockedSignalsDebug` | `false` | Adds blocked candidates to dashboard rows for troubleshooting. |
+| `DebugScoreBreakdown` | `false` | Enables detailed score-breakdown logging for qualifying signals when `DebugPrintToJournal` is also enabled. |
+| `DebugPrintToJournal` | `false` | Writes score breakdowns to the Journal when `DebugScoreBreakdown` is also enabled. |
+| `ShowDiagnosticsPanel` | `false` | Shows a dedicated diagnostics row below the activity line. |
+| `PrintDiagnosticsEveryMinute` | `false` | Writes a diagnostics summary to the Journal once per minute. |
+
+The recent-history fallback retains at most five unique symbol/timeframe/direction entries scoring at least `75%`. Rendering still stops at `MaxDashboardRows`.
+
+## Historical Outcomes and Autotune
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `OutcomeHorizonMinutes1` | `5` | First forward outcome horizon. |
+| `OutcomeHorizonMinutes2` | `15` | Second forward outcome horizon. Must not be shorter than the first. |
+| `OutcomeHorizonMinutes3` | `30` | Third forward outcome horizon. Must not be shorter than the second. |
+| `OutcomeTargetAtr` | `0.50` | Favorable target distance in ATR for historical outcome evaluation. |
+| `OutcomeStopAtr` | `0.35` | Adverse stop distance in ATR for historical outcome evaluation. |
+| `HistoricalLookbackDays` | `90` | Number of days loaded backward from the latest closed M1 bar. |
+| `HistoricalStepMinutes` | `1` | M1 simulation step size. |
+| `HistoricalWarmupBars` | `500` | Minimum M1 warmup before historical evaluation starts. |
+| `HistoricalMaxSignalsPerProfile` | `250` | Maximum accepted signals per symbol/timeframe profile. |
+| `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune may apply it. |
+
+Historical scoring is a bar-based approximation and does not exactly reproduce the Live scanner. See [Validation and Autotune](Validation-and-Autotune) and [Signal Logic](Signal-Logic).
+
+## Enforced Input Bounds
+
+`ValidateInputs()` rejects initialization when any of these conditions fail:
+
+- scan interval, display interval, and quote age must be positive;
+- `MinDisplayConfidence` must be `1` through `99`, and `StrongAlertConfidence` must be between it and `100`;
+- range lookback must be at least `10`, ATR period at least `2`, and breakout buffers non-negative;
+- absolute spread limit must be positive and median multiplier greater than `1`;
+- both cooldowns must be positive;
+- spread-to-ATR, tick-gap, and spread-z limits must be positive;
+- minimum hold must be non-negative, full hold at least `1` and not shorter than minimum hold, and overextension positive;
+- impulse threshold must be non-negative, exhaustion positive, basket agreement between `0` and `1`, and directional edge non-negative;
+- calendar windows must be non-negative;
+- outcome horizons must be positive and ordered, and target/stop ATR distances positive;
+- baseline lookback must be at least `50`, with minimum samples between `10` and the lookback;
+- dashboard rows must be `1` through `37`, signal TTL at least `30`, tick lookback at least `5`, and minimum good ticks at least `1`;
+- historical lookback and step must be positive, warmup at least `100`, per-profile signal cap at least `10`, and Autotune minimum signals at least `10`.
 
 ## Practical Tuning
 
-Lower `MinDisplayConfidence` if the radar is too quiet. Raise it if the chart shows too many weak signals. Keep `DisplayUpdateSeconds` at five seconds or higher for calmer chart behavior.
+Start with the defaults and change one category at a time. Lower `MinDisplayConfidence` only when investigating a quiet scanner; raising it reduces displayed candidates. Wider spread limits increase exposure to rollover and thin-liquidity conditions, so review execution cost and false-breakout behavior before relaxing gates.
 
-Scanning many pairs across many timeframes increases the number of profiles. With 55 symbols and nine timeframes, FXNews evaluates 495 symbol/timeframe profiles. Tick-quality samples are reused across profiles that share the same symbol and quote timestamp, but rate and ATR calculations still scale with profile count, so reduce `TimeframesToScan` if the terminal becomes sluggish.
-
-For brokers with wider spreads, raise `MaxSpreadPips` carefully and watch whether false signals increase during rollovers or thin liquidity.
-
-Use `FXNEWS_MODE_VALIDATION` when you want a backtest report from MT5's M1 history database. Use `FXNEWS_MODE_AUTOTUNE` to compare a small parameter set against the current runtime settings. Autotune can update the runtime setting copies for the active indicator session and then continue in LIVE mode. These historical modes do not write files; they write detailed reports to the MT5 Journal and show only a completion message on the chart.
-
-FXNews intentionally has no CSV logging or calibration-file inputs. The score remains a raw alert-quality score and must be validated through MT5 Journal historical reports and manual forward observation.
+Work scales primarily with the number of symbol/timeframe profiles. The default 28 symbols and nine timeframes create 252 profiles. Tick-quality samples are reused across profiles sharing a symbol and quote timestamp, but rate, ATR, state, and scoring work still increase with profile count. Reduce the symbol basket or timeframes if scan duration becomes excessive.
