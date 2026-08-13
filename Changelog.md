@@ -2,6 +2,26 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 2.2 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 2.2 (`#property version "2.200"`).
+- The recent-signal list holds **10 entries**, up from 5. It fits the existing row budget, so
+  no other setting needs changing.
+- **Each row now stays on the chart for at least 30 seconds.** A row survives its score
+  decaying back below the `75%` list threshold until that minimum has elapsed.
+
+Rows were disappearing within seconds of appearing. An active signal is re-scored every scan,
+and the history entry was removed the moment its score dipped under the threshold — so an
+89% breakout that faded to 70% vanished immediately, before it could be read. While a row is
+being held its stored score stays at the last displayable value, so the list never shows a
+sub-threshold number.
+
+Eviction respects the minimum too. When the buffer is full the oldest slot that has already
+met its dwell is dropped, rather than always dropping the tail, so a burst of new signals
+cannot sweep a fresh row off the chart. If every slot is still inside its dwell the tail goes
+anyway — capacity is a hard bound, and a burst of ten or more distinct signals inside 30
+seconds will still displace the earliest of them.
+
 ## 2.1 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 2.1 (`#property version "2.100"`).

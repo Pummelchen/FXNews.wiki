@@ -22,7 +22,7 @@ No empty placeholders are displayed. Row 0 remains empty, row 1 contains activit
 
 The status line uses the current chart line color, and signal messages are white. Dashboard labels use a fixed-width font and signal rows are padded into stable columns for symbol, timeframe, direction, and score. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
 
-Current active rows use `MinDisplayConfidence`, are ranked by score, group leadership, execution quality, freshness, and spread cost, and are limited by `MaxDashboardRows`. `ShowOnlyGroupLeaders` can hide correlated members, and `ShowBlockedSignalsDebug` can expose blocked candidates for troubleshooting. The recent-history fallback keeps at most five entries at `75%` or higher, refreshes at most every 10 seconds, sorts by displayed percentage, and suppresses repeated `symbol + timeframe + direction` entries.
+Current active rows use `MinDisplayConfidence`, are ranked by score, group leadership, execution quality, freshness, and spread cost, and are limited by `MaxDashboardRows`. `ShowOnlyGroupLeaders` can hide correlated members, and `ShowBlockedSignalsDebug` can expose blocked candidates for troubleshooting. The recent-signal list keeps at most ten entries at `75%` or higher, holds each row for at least 30 seconds from its timestamp, refreshes at most every 10 seconds, sorts by displayed percentage, and suppresses repeated `symbol + timeframe + direction` entries.
 
 The percentage is an alert-ranking score, not a guaranteed win probability and not an automatic entry instruction. Disk-based calibration and CSV logging are intentionally disabled.
 

@@ -15,7 +15,9 @@ FXNews - LIVE | 13:16:57
 2026-08-13 13:16:45 - NZDUSD  M1   UP    77%
 ```
 
-Columns are the local timestamp when the signal activated, symbol, scan timeframe, direction and score. The list holds at most five entries, accepts only signals scoring `75%` or higher, refreshes at most every 10 seconds, and is **not** filtered by correlation group — one event across three timeframes occupies three of the five slots. Entries are deduplicated by symbol, timeframe and direction.
+Columns are the local timestamp when the signal activated, symbol, scan timeframe, direction and score. The list holds at most ten entries, accepts only signals scoring `75%` or higher, refreshes at most every 10 seconds, and is **not** filtered by correlation group — one event across three timeframes occupies three of the ten slots. Entries are deduplicated by symbol, timeframe and direction.
+
+Each row stays visible for at least 30 seconds from its timestamp. A signal whose score fades below `75%` keeps its row, showing the last score at or above the threshold, until that minimum has passed.
 
 Because the list threshold is `75%`, a signal between `MinDisplayConfidence` and `75%` does not appear anywhere on the chart in this mode.
 

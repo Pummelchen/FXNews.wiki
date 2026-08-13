@@ -145,7 +145,9 @@ Session hours should use the broker's server clock. Each hour must be in the `0`
 | `ShowDiagnosticsPanel` | `false` | Shows a dedicated diagnostics row below the activity line. |
 | `PrintDiagnosticsEveryMinute` | `false` | Writes a diagnostics summary to the Journal once per minute. |
 
-The recent-history fallback retains at most five unique symbol/timeframe/direction entries scoring at least `75%`. Rendering still stops at `MaxDashboardRows`.
+The recent-signal list retains at most ten unique symbol/timeframe/direction entries scoring at least `75%`. Rendering still stops at `MaxDashboardRows`, whose default of `12` accommodates all ten.
+
+Each row is held on the chart for at least 30 seconds from its activation timestamp, even if the signal's score decays back below `75%` in the meantime. Both the list size and the minimum dwell are compile-time constants (`SIGNAL_HISTORY_SIZE`, `SIGNAL_MESSAGE_MIN_VISIBLE_SECONDS`) rather than inputs.
 
 ## Historical Outcomes and Autotune
 
