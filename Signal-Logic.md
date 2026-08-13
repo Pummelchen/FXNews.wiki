@@ -1,5 +1,9 @@
 # Signal Logic
 
+By default (`ShowActiveSignalRows=false`) the dashboard shows only the timestamped
+recent-signal list described below, and the detailed active rows are not drawn. The rest of
+this section describes those active rows, which appear when `ShowActiveSignalRows=true`.
+
 FXNews displays current active candidates as ranked dashboard rows. A row includes the symbol, scan timeframe, direction, rounded raw score, session, event age, spread-to-ATR cost, calendar state, correlation-group role, and compact reason tags. Full explanatory text is available in the row tooltip.
 
 When no current candidate qualifies for display, the dashboard falls back to as many as five recent signals in this compact format:

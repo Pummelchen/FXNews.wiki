@@ -2,6 +2,28 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 2.1 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 2.1 (`#property version "2.100"`).
+- **New input `ShowActiveSignalRows`, default `false`.** The dashboard now shows only the
+  timestamped recent-signal list. Set it `true` to restore the detailed live rows.
+
+```text
+FXNews - LIVE | 13:16:57
+2026-08-13 13:16:43 - GBPCAD  M5   UP    89%
+2026-08-13 13:16:45 - GBPCAD  M15  UP    79%
+```
+
+This was implemented as an input rather than by removing the active-row path, so
+`ShowOnlyGroupLeaders`, `ShowBlockedSignalsDebug` and the functions behind them remain
+reachable and documented instead of becoming dead code.
+
+**The effective display threshold changes with this default.** Active rows used
+`MinDisplayConfidence` (60 by default). The recent-signal list only accepts entries scoring
+**75 or more**, so a signal between the two no longer appears anywhere on the chart. The
+list also refreshes at most every 10 seconds, holds at most five entries, and is not filtered
+by correlation group — one event across three timeframes occupies three of the five slots.
+
 ## 2.0 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 2.0 (`#property version "2.000"`).

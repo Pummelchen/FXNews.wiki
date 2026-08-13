@@ -4,6 +4,25 @@
 
 The chart reserves row 0 as spacing, displays activity status on row 1, optionally displays diagnostics on row 2, and starts signal rows at row 3. Labels use a fixed-width font. Text that exceeds the available chart width is shortened with `...`, while the complete text remains in the object tooltip.
 
+### Default: recent-signal list
+
+With `ShowActiveSignalRows=false`, the default, the chart shows the timestamped recent-signal list only:
+
+```text
+FXNews - LIVE | 13:16:57
+2026-08-13 13:16:43 - GBPCAD  M5   UP    89%
+2026-08-13 13:16:45 - GBPCAD  M15  UP    79%
+2026-08-13 13:16:45 - NZDUSD  M1   UP    77%
+```
+
+Columns are the local timestamp when the signal activated, symbol, scan timeframe, direction and score. The list holds at most five entries, accepts only signals scoring `75%` or higher, refreshes at most every 10 seconds, and is **not** filtered by correlation group — one event across three timeframes occupies three of the five slots. Entries are deduplicated by symbol, timeframe and direction.
+
+Because the list threshold is `75%`, a signal between `MinDisplayConfidence` and `75%` does not appear anywhere on the chart in this mode.
+
+### Optional: detailed active rows
+
+With `ShowActiveSignalRows=true`, current candidates are drawn instead, and the recent-signal list appears only when no candidate qualifies:
+
 ```text
 FXNews - LIVE | 15:35:45
 01 EURUSD     M15  UP    82% LONDON       8s 0.12 NEWS_OFF           LEAD:USD-(4)             BRK+ FLOW+ EXEC+ TICK_OK
@@ -12,7 +31,7 @@ FXNews - LIVE | 15:35:45
 
 Columns are rank, symbol, scan timeframe, direction, score, session, event age, spread-to-ATR cost, calendar state, correlation group, and reason tags. A group tag carries its member count when the group has more than one member. `FLOW?` means the currency basket produced no reading for that pair, and `NEWS_OFF` means calendar context is switched off — neither is a confirmation.
 
-Active rows must meet `MinDisplayConfidence` and are limited by `MaxDashboardRows`. They are ranked by displayed score, group leadership, execution quality, freshness, and spread cost. If no active row qualifies, FXNews shows up to five recent signals at `75%` or higher. Recent rows use local computer timestamps and refresh at most every 10 seconds.
+Active rows must meet `MinDisplayConfidence` and are limited by `MaxDashboardRows`. They are ranked by displayed score, group leadership, execution quality, freshness, and spread cost.
 
 The activity line stays deliberately quiet: operating mode and a clock that confirms the timer is running. It gains one extra field only when something is wrong — `| N unavailable` when profiles failed to refresh in the latest scan.
 

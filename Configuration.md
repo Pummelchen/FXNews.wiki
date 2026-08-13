@@ -136,6 +136,7 @@ Session hours should use the broker's server clock. Each hour must be in the `0`
 
 | Input | Default | Purpose |
 | --- | --- | --- |
+| `ShowActiveSignalRows` | `false` | `false` shows only the timestamped recent-signal list. `true` shows the detailed live rows: rank, session, event age, spread-to-ATR cost, calendar state, correlation group and reason tags. With `false`, the effective display threshold is the recent-list minimum of `75`, not `MinDisplayConfidence`. |
 | `MaxDashboardRows` | `12` | Maximum signal rows rendered below the reserved dashboard rows. Valid range: `1` through `37`. |
 | `ShowOnlyGroupLeaders` | `false` | Hides correlated group members from active rows. Alert dispatch always selects a correlation-group leader. |
 | `ShowBlockedSignalsDebug` | `false` | Adds blocked candidates to dashboard rows for troubleshooting. |
