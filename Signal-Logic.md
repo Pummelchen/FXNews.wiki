@@ -11,7 +11,7 @@ YYYY-MM-DD HH:MM:SS - SYMBOL  TF  DIR   NN%
 The first line is reserved for activity status, for example:
 
 ```text
-FXNews - LIVE | scan=252 ok=252 bad=0 act=1 8.4ms 15:35:45
+FXNews - LIVE | 15:35:45
 ```
 
 No empty placeholders are displayed. Row 0 remains empty, row 1 contains activity status, row 2 is reserved for optional diagnostics, and signal rows begin at row 3.

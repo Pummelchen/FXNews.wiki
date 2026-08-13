@@ -5,7 +5,7 @@
 The chart reserves row 0 as spacing, displays activity status on row 1, optionally displays diagnostics on row 2, and starts signal rows at row 3. Labels use a fixed-width font. Text that exceeds the available chart width is shortened with `...`, while the complete text remains in the object tooltip.
 
 ```text
-FXNews - LIVE | scan=252 ok=252 bad=0 act=2 8.4ms 15:35:45
+FXNews - LIVE | 15:35:45
 01 EURUSD     M15  UP    82% LONDON       8s 0.12 NEWS_OFF           LEAD:USD-(4)             BRK+ FLOW+ EXEC+ TICK_OK
 02 GBPJPY     H1   DOWN  71% LONDON      24s 0.19 NEWS_NONE          MEM:JPY+(3)              IMP+ FLOW? EXEC+ TICK_THIN
 ```
@@ -14,7 +14,15 @@ Columns are rank, symbol, scan timeframe, direction, score, session, event age, 
 
 Active rows must meet `MinDisplayConfidence` and are limited by `MaxDashboardRows`. They are ranked by displayed score, group leadership, execution quality, freshness, and spread cost. If no active row qualifies, FXNews shows up to five recent signals at `75%` or higher. Recent rows use local computer timestamps and refresh at most every 10 seconds.
 
-In the activity line, `scan` is the configured profile count, `ok` and `bad` are successful and failed profile refreshes from the latest scan, `act` is the number of active profiles, and the millisecond value is the rolling average scan duration.
+The activity line stays deliberately quiet: operating mode and a clock that confirms the timer is running. It gains one extra field only when something is wrong — `| N unavailable` when profiles failed to refresh in the latest scan.
+
+The scan counters are still available on demand rather than permanently on screen:
+
+- hover the activity line for the full diagnostics string, which adds valid/invalid profile counts, active profiles, tick-history coverage, calendar availability, average and maximum scan duration, and the live chart-object count;
+- set `ShowDiagnosticsPanel=true` to pin that same string to its own row;
+- set `PrintDiagnosticsEveryMinute=true` to write it to the Journal.
+
+The tooltip also carries the first unresolved profile's status message when one exists.
 
 ## Initialization Fails
 
