@@ -2,6 +2,42 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 2.0 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 2.0 (`#property version "2.000"`).
+- Added `CLAUDE.md` recording the build gate, what a clean MQL5 compile does and does not
+  prove, the locations a version bump touches, the product boundaries, and the
+  exclude-don't-impute rule for unmeasured scoring components.
+- No indicator behavior, scoring, default value or enforced bound changed since 1.8.
+
+2.0 marks the end of the production-readiness audit that ran from 1.4 to 1.8. What it
+covers, in one place:
+
+| Area | Was | Now |
+| --- | --- | --- |
+| Interface honesty | `FLOW+` and "currency basket confirms" shown when no basket was read; "no high-impact news nearby" asserted with the calendar disabled by default; five hardcoded `RAW` placeholders including one in every push notification | Every claim gated on an explicit availability flag; no placeholder literals |
+| Degenerate input | `RobustZ` returned ±4.0 on zero dispersion, saturating the ramps that read a high z as evidence | Returns 0.0; the component contributes nothing |
+| Alerts | Rate-limited alerts discarded, and `strong_alert_handled` set on deliveries that never happened | Pending state cleared only on an actual send |
+| Basket strength | Normalised by whichever timeframe was listed first in `TimeframesToScan` | Normalised by a genuine per-symbol M1 ATR |
+| Input ramps | `SmoothStep` silently inverted when its edges were reversed | Edges oriented; the three inputs that could reach that state are range-checked |
+| Unmeasured components | Imputed with neutral constants that dragged every score toward them | Excluded from the blend and its normaliser |
+| Scan cost | O(n²) symbol matching, statistics recomputed 8× per profile, dashboard rows formatted twice | Interned keys, cached per-scan statistics, partial sort over visible rows only |
+| Autotune | Reloaded all M1 history nine times; could recommend settings on an insufficient sample | One load for all nine candidates; refuses to recommend below `AutotuneMinSignals` |
+| Dead code | `speed_60s_z`, `status_message`, `group_member_count`, `BLOCK_FAKEOUT`, `speed60` — all written and never read | Removed or surfaced |
+| Regression checks | None | `FXNEWS_MODE_SELFTEST`, 74 assertions, plus a documented dead-code census |
+
+Two limitations are recorded rather than resolved, and both predate the audit:
+
+- Validation and Autotune run a bar-based scorer that does not reproduce the Live pipeline,
+  so they cannot verify the Live scorer directly. See
+  [Validation and Autotune](Validation-and-Autotune).
+- `MinImpulseZForSignal` was rescaled from simulated data, not broker history. Deriving it
+  properly still needs a VALIDATION run.
+
+Nothing in this release establishes that the score is predictive. It is an event-quality
+ranking; whether higher buckets outperform lower ones on a given broker's data is an open
+empirical question that VALIDATION is the tool for.
+
 ## 1.8 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 1.8 (`#property version "1.800"`).
