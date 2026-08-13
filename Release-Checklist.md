@@ -20,6 +20,7 @@ FXNews has no automated packaging or deployment pipeline. Use this checklist for
 - Record the MetaTrader 5 and MetaEditor build numbers.
 - Record the compiler result and review every warning.
 - Do not release when compilation has errors or unexplained warnings.
+- Run `OperatingMode = FXNEWS_MODE_SELFTEST` and confirm it reports zero failures.
 - Run the dead-code census in [Testing and Validation](Testing-and-Validation). A clean compile does not cover it: the MQL5 compiler warns only about variables that are never touched at all.
 
 ## Controlled Runtime Validation

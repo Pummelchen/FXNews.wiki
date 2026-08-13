@@ -2,6 +2,40 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.8 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 1.8 (`#property version "1.800"`).
+- **Added a self-test operating mode.** `OperatingMode = FXNEWS_MODE_SELFTEST` runs 74
+  assertions over the pure helpers and prints a pass/fail report to the Journal. It needs no
+  market data, no symbols and no history, so it runs with the market closed.
+- **`MinImpulseZForSignal` default 1.25 → 1.40.** Scale correction, not a retune.
+- **`BaselineLookbackSamples` default 500 → 1800.** The horizon is set in samples but
+  experienced as a duration; 500 was only ~17 minutes at the default 2s scan.
+- The diagnostics line now reports the effective baseline horizon in minutes.
+
+### Why the self-test exists
+
+The MQL5 compiler warns only about variables that are never touched at all. An
+initialised-but-unread local, a dead struct copy, a reversed score ramp, a z-score that
+saturates on degenerate input and an imputed neutral constant all compile with zero warnings.
+Three defects of exactly that kind shipped before 1.4. Each is now asserted directly:
+`SmoothStep` must stay monotone when its edges are reversed, `RobustZ` must return zero on
+zero dispersion, and `median(-x)` must equal `-median(x)` — the identity the cached speed
+baseline depends on.
+
+### Why the two defaults moved
+
+1.4 recentred the speed baseline on a signed distribution. That changed the scale
+`MinImpulseZForSignal` is measured on, which silently loosened it: simulation across quiet,
+normal, trending and volatile regimes puts the equivalent of the old `1.25` at about `1.40`
+on the current scale. The new default restores the previous selectivity. It is a scale
+correction and still wants deriving from a VALIDATION run on real broker history.
+
+The baseline horizon is `BaselineLookbackSamples * ScanIntervalSeconds` in seconds, because
+at most one sample accrues per scan. At the old default that was ~17 minutes, which is a
+recent-activity baseline rather than a session one. Raising it to 1800 gives about an hour at
+a 2s scan. There is still no persistence, by design, so baselines restart with the terminal.
+
 ## 1.7 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 1.7 (`#property version "1.700"`).

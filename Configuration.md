@@ -6,7 +6,7 @@ This page documents every input currently declared by `FXNews.mq5`. Defaults sho
 
 | Input | Default | Purpose |
 | --- | --- | --- |
-| `OperatingMode` | `FXNEWS_MODE_LIVE` | Selects Live scanning, historical Validation, or fixed-candidate Autotune. |
+| `OperatingMode` | `FXNEWS_MODE_LIVE` | Selects Live scanning, historical Validation, fixed-candidate Autotune, or the pure-function Self Test. |
 | `InstanceId` | empty | Optional stable chart-object namespace. Set a distinct value for each indicator instance on the same chart; an empty value receives a per-attachment namespace. |
 | `SymbolsToScan` | 28-pair basket shown below | Symbols used to build scan profiles. Accepts comma, semicolon, newline, or tab separators. Entries are deduplicated case-insensitively. |
 | `TimeframesToScan` | `M1,M5,M15,M30,H1,H4,H8,H12,D1` | Scan timeframes. Accepts the same separators plus numeric or `PERIOD_` forms. Unsupported and duplicate timeframes are skipped. |

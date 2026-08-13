@@ -15,6 +15,25 @@ FXNews currently has no repository-local automated test framework or CI workflow
 | Calendar | Test with calendar context disabled and enabled when MT5 data is available |
 | Historical logic | Run Validation and/or Autotune and inspect the complete Journal report |
 
+## Self Test
+
+Set `OperatingMode = FXNEWS_MODE_SELFTEST` and attach the indicator. It runs 74 assertions
+over the pure helpers, prints a report to the Journal and shows a pass/fail summary on the
+chart. It needs no market data, no symbols and no history, so it can be run with the market
+closed and should be run after any change to the scoring or helper functions.
+
+Coverage: score ramps (`SmoothStep`, `ScoreFromZ`, `LinearScore`, `Clamp`), robust statistics
+(`RobustZ`, `MedianOfArray`, `MedianAbsDeviation`, `SafeDiv`), time and session arithmetic
+(`NormalizeHour`, `HourInSession`), symbol and timeframe parsing (`PipSize`,
+`TimeframeMinutes`, `ParseTimeframeToken`, `FindBaseQuoteCurrencies`, `ObjectNamespaceToken`)
+and the scoring helpers (`ApplyScoreCap`, `ScoreBucketFloor`, `BlockStageRank`).
+
+It asserts the specific regressions that shipped before 1.4: `SmoothStep` staying monotone
+with reversed edges, `RobustZ` returning zero on zero dispersion, and `median(-x) == -median(x)`.
+
+It does **not** cover stateful behaviour. The signal lifecycle, correlation grouping, alert
+dispatch and the dashboard still need the manual scenarios below.
+
 ## Dead-Code Census
 
 The compiler cannot do this, so it is a required manual step after any `FXNews.mq5` change. A clean build says nothing about whether a value is ever consumed.
