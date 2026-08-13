@@ -14,7 +14,7 @@ FXNews writes chart labels during Live operation. Validation and Autotune write 
 
 ## Current Version
 
-The current source version is **1.5** (`#property version "1.500"`). See [Changelog](Changelog) for versioned changes.
+The current source version is **1.6** (`#property version "1.600"`). See [Changelog](Changelog) for versioned changes.
 
 ## Main Pages
 

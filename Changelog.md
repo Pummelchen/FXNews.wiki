@@ -2,6 +2,20 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.6 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 1.6 (`#property version "1.600"`).
+- The activity status line no longer shows the scan counters permanently. It now shows the
+  operating mode and a clock, and adds `| N unavailable` only when profiles failed to refresh
+  in the latest scan.
+- No scoring, signal-lifecycle, default value or enforced bound changed in this revision.
+
+The counters were not removed, only taken off a line the user cannot dismiss. The full
+diagnostics string still reaches the operator through the status-row tooltip, the optional
+diagnostics row (`ShowDiagnosticsPanel`), and the Journal (`PrintDiagnosticsEveryMinute`).
+The failure count remains on the line itself so that an unresolved symbol cannot go
+unnoticed, which would have undone the profile-status reporting added in 1.4.
+
 ## 1.5 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 1.5 (`#property version "1.500"`).
