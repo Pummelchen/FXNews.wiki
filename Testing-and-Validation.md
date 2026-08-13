@@ -11,7 +11,7 @@ FXNews currently has no repository-local automated test framework or CI workflow
 | Startup or input handling | Attach with valid defaults and verify intended invalid-input rejection |
 | Scoring or state | Run a Live scan in a demo terminal and inspect reasons, caps, state transitions, and cooldowns |
 | Dashboard | Verify status, optional diagnostics, active rows, history fallback, tooltips, resizing, and cleanup |
-| Alerts | Test only the changed opt-in channel and verify duplicate suppression |
+| Alerts | Test only the changed opt-in channel; verify correlation-leader dispatch, the per-profile cooldown, and the global rate limit |
 | Calendar | Test with calendar context disabled and enabled when MT5 data is available |
 | Historical logic | Run Validation and/or Autotune and inspect the complete Journal report |
 
@@ -33,9 +33,11 @@ In a safe terminal, enable `DebugScoreBreakdown` and `DebugPrintToJournal` when 
 
 Confirm row 1 shows activity status, row 2 follows `ShowDiagnosticsPanel`, and active rows begin at row 3. Verify `MaxDashboardRows`, `ShowSessionOnDashboard`, `ShowOnlyGroupLeaders`, and `ShowBlockedSignalsDebug`. With no displayable active row, confirm recent signals appear as the fallback. Resize the chart to test truncation and tooltips, then remove the indicator and confirm its chart objects are deleted.
 
-### Historical Modes
+### Confirmation, Alerts, and Historical Modes
 
-With sufficient broker M1 history, run `FXNEWS_MODE_VALIDATION` and inspect signal count, bucket quality, average R, target-first and stop-first rates, profit-factor proxy, and score edge. Run `FXNEWS_MODE_AUTOTUNE` when candidate-selection logic changes; verify that only effective runtime copies change and that the session continues in Live mode afterward.
+Exercise all three confirmation modes. For `CONFIRM_BAR_CLOSE`, verify that a candidate is not activated until the preceding scan-timeframe bar has closed. For `CONFIRM_HYBRID`, verify that only strong live candidates can activate before that close. Test alert grouping with `ShowOnlyGroupLeaders` both enabled and disabled: it must only affect dashboard rows, while alert dispatch remains limited to the group leader. Then deliberately create a burst to verify the global alert limit.
+
+With sufficient broker M1 history, run `FXNEWS_MODE_VALIDATION` and inspect signal count, bucket quality, average R, target-first and stop-first rates, profit-factor proxy, score edge, and gap handling. Run `FXNEWS_MODE_AUTOTUNE` when candidate-selection logic changes; verify that it leaves runtime settings unchanged, reports its recommendation, and then returns the current session to Live mode.
 
 Historical mode is a bar-based approximation, not an exact Live replay. Confirm that test conclusions do not assume live tick quality, basket currency strength, calendar context, quote age, tick gaps, session-aware rolling baselines, or every Live engine/strict-gate toggle were reproduced. A shorter lookback ending at the latest closed bar is a recent-window robustness check, not a true out-of-sample test.
 

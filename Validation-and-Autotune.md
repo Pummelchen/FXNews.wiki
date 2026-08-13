@@ -1,6 +1,6 @@
 # Validation and Autotune
 
-Use this workflow before relying on FXNews for Live market monitoring. Validation summarizes how the historical approximation behaves on locally available broker M1 data. Autotune compares the current historical parameter baseline with eight fixed candidates and may apply the best qualifying candidate to the current indicator session.
+Use this workflow before relying on FXNews for Live market monitoring. Validation summarizes how the historical approximation behaves on locally available broker M1 data. Autotune compares the current historical parameter baseline with eight fixed candidates and reports the best qualifying recommendation; it does not change the current indicator session.
 
 Neither mode places trades or writes files. Detailed results are written to the MT5 Journal, and the chart shows a completion message.
 
@@ -59,13 +59,13 @@ OperatingMode = FXNEWS_MODE_AUTOTUNE
 AutotuneMinSignals = 100
 ```
 
-Autotune evaluates eight fixed candidate profiles against the current historical parameter baseline. The candidates vary the nine effective settings listed below; this is not an unrestricted search over every indicator input. Autotune applies a candidate only when it has enough signals and improves the built-in objective. The objective combines average 30-minute R, target-first rate, stop-first rate, profit-factor proxy, and score edge.
+Autotune evaluates eight fixed candidate profiles against the current historical parameter baseline. The candidates vary the nine settings listed below; this is not an unrestricted search over every indicator input. It reports a candidate only when it has enough samples and improves the built-in objective. The objective combines average 30-minute R, target-first rate, stop-first rate, profit-factor proxy, and score edge.
 
 Review the Journal instead of relying only on the selected candidate name. Prefer broad improvement across several metrics and adequate sample size; a single improved metric is not sufficient evidence.
 
 ## 4. Record Effective Settings
 
-When a candidate qualifies, FXNews updates these runtime copies for the current attached session:
+When a candidate qualifies, the Journal reports these recommended settings:
 
 - `RangeLookbackM1`
 - `BreakoutBufferATR`
@@ -77,11 +77,9 @@ When a candidate qualifies, FXNews updates these runtime copies for the current 
 - `OutcomeTargetAtr`
 - `OutcomeStopAtr`
 
-If the selected `MinDisplayConfidence` exceeds the current strong threshold, the runtime `StrongAlertConfidence` copy is raised to five points above it, capped at `100`.
+Autotune cannot change the read-only values in the MT5 input dialog, active runtime settings, or files. Record the recommendation from the Journal, validate it on a separate holdout period, then enter approved values manually in the input dialog or save them through MetaTrader's normal input-set workflow.
 
-Autotune cannot change the read-only values in the MT5 input dialog and does not save settings to disk. Record the recommended effective settings from the Journal. To retain or revalidate them after reinitialization, enter those values manually in the input dialog or save them through MetaTrader's normal input-set workflow.
-
-After Autotune completes, the current session switches to Live mode automatically with the selected runtime copies. Do not change `OperatingMode` merely to continue that same session.
+After Autotune completes, the current session switches to Live mode with its unchanged runtime settings.
 
 ## 5. Perform Robustness Checks
 

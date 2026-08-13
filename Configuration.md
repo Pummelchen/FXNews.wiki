@@ -1,12 +1,13 @@
 # Configuration
 
-This page documents every input currently declared by `FXNews.mq5`. Defaults shown here match the source. Settings changed by Autotune are session-only unless they are entered manually in the MetaTrader input dialog or saved through MetaTrader's normal input-set workflow.
+This page documents every input currently declared by `FXNews.mq5`. Defaults shown here match the source. Autotune only reports a recommendation; it never changes the active runtime settings or input dialog.
 
 ## Operating Mode and Scan Scope
 
 | Input | Default | Purpose |
 | --- | --- | --- |
 | `OperatingMode` | `FXNEWS_MODE_LIVE` | Selects Live scanning, historical Validation, or fixed-candidate Autotune. |
+| `InstanceId` | empty | Optional stable chart-object namespace. Set a distinct value for each indicator instance on the same chart; an empty value receives a per-attachment namespace. |
 | `SymbolsToScan` | 28-pair basket shown below | Symbols used to build scan profiles. Accepts comma, semicolon, newline, or tab separators. Entries are deduplicated case-insensitively. |
 | `TimeframesToScan` | `M1,M5,M15,M30,H1,H4,H8,H12,D1` | Scan timeframes. Accepts the same separators plus numeric or `PERIOD_` forms. Unsupported and duplicate timeframes are skipped. |
 | `ScanIntervalSeconds` | `1` | Timer interval for market refresh, scoring, state updates, grouping, and alerts. |
@@ -90,7 +91,7 @@ Severe execution failures block a signal. Mediocre but permitted execution can c
 | `BlockImmediatelyBeforeHighImpactNews` | `false` | Enables a hard block immediately before qualifying high-impact events. |
 | `CalendarPreNewsBlockMinutes` | `3` | Duration of the optional pre-event hard-block window. |
 
-Calendar data comes only from MetaTrader 5. Availability depends on the terminal and broker environment.
+Calendar data comes only from MetaTrader 5. Availability depends on the terminal and broker environment. It evaluates event proximity and impact only; it does not infer an economic surprise or directional outcome.
 
 ## Signal Lifecycle and Alerts
 
@@ -100,11 +101,11 @@ Calendar data comes only from MetaTrader 5. Availability depends on the terminal
 | `ValidSignalCooldownSeconds` | `180` | Cooldown after a valid signal. Historical mode converts this value to whole M1 bars. |
 | `SignalTTLSeconds` | `180` | Active-signal time to live. |
 | `ExpireOldSignals` | `true` | Enables expiry of stale active signals. |
-| `SignalConfirmationMode` | `CONFIRM_HYBRID` | Selects live-tick, bar-close, or hybrid confirmation. |
+| `SignalConfirmationMode` | `CONFIRM_HYBRID` | Selects live-tick, closed-bar, or hybrid confirmation. Closed-bar confirmation requires a qualifying signal from the preceding completed scan-timeframe bar. |
 | `EnableSoundAlert` | `false` | Plays `alert.wav` when an alert is sent. |
 | `EnablePushNotification` | `false` | Sends an MT5 terminal push notification when an alert is sent. |
 
-Push notifications require terminal-level notification configuration. Keep both alert channels disabled until signal frequency and duplicate suppression have been validated.
+Push notifications require terminal-level notification configuration. Alert dispatch is limited per profile and globally; keep both alert channels disabled until signal frequency and grouping behavior have been validated.
 
 ## Session Baselines
 
@@ -123,14 +124,14 @@ Push notifications require terminal-level notification configuration. Keep both 
 | `LondonNYOverlapStartHourServer` | `13` | London/New York overlap start hour in broker server time. |
 | `LondonNYOverlapEndHourServer` | `16` | London/New York overlap end hour in broker server time. |
 
-Session hours should use the broker's server clock. The source does not validate these hour values, so use the conventional `0` through `23` range.
+Session hours should use the broker's server clock. Each hour must be in the `0` through `23` range.
 
 ## Dashboard and Diagnostics
 
 | Input | Default | Purpose |
 | --- | --- | --- |
 | `MaxDashboardRows` | `12` | Maximum signal rows rendered below the reserved dashboard rows. Valid range: `1` through `37`. |
-| `ShowOnlyGroupLeaders` | `false` | Hides correlated group members from active rows. |
+| `ShowOnlyGroupLeaders` | `false` | Hides correlated group members from active rows. Alert dispatch always selects a correlation-group leader. |
 | `ShowBlockedSignalsDebug` | `false` | Adds blocked candidates to dashboard rows for troubleshooting. |
 | `DebugScoreBreakdown` | `false` | Enables detailed score-breakdown logging for qualifying signals when `DebugPrintToJournal` is also enabled. |
 | `DebugPrintToJournal` | `false` | Writes score breakdowns to the Journal when `DebugScoreBreakdown` is also enabled. |
@@ -151,8 +152,8 @@ The recent-history fallback retains at most five unique symbol/timeframe/directi
 | `HistoricalLookbackDays` | `90` | Number of days loaded backward from the latest closed M1 bar. |
 | `HistoricalStepMinutes` | `1` | M1 simulation step size. |
 | `HistoricalWarmupBars` | `500` | Minimum M1 warmup before historical evaluation starts. |
-| `HistoricalMaxSignalsPerProfile` | `250` | Maximum accepted signals per symbol/timeframe profile. |
-| `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune may apply it. |
+| `HistoricalMaxSignalsPerProfile` | `250` | Maximum evenly distributed historical evaluation points per symbol/timeframe profile. |
+| `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune reports a recommendation. |
 
 Historical scoring is a bar-based approximation and does not exactly reproduce the Live scanner. See [Validation and Autotune](Validation-and-Autotune) and [Signal Logic](Signal-Logic).
 
@@ -162,20 +163,22 @@ Historical scoring is a bar-based approximation and does not exactly reproduce t
 
 - scan interval, display interval, and quote age must be positive;
 - `MinDisplayConfidence` must be `1` through `99`, and `StrongAlertConfidence` must be between it and `100`;
-- range lookback must be at least `10`, ATR period at least `2`, and breakout buffers non-negative;
+- symbol text, timeframe text, and instance identifiers are length-bounded; no more than 32 symbols or 256 profiles may be configured;
+- range lookback must be `10` through `500`, ATR period `2` through `200`, and breakout buffers non-negative;
 - absolute spread limit must be positive and median multiplier greater than `1`;
 - both cooldowns must be positive;
 - spread-to-ATR, tick-gap, and spread-z limits must be positive;
 - minimum hold must be non-negative, full hold at least `1` and not shorter than minimum hold, and overextension positive;
 - impulse threshold must be non-negative, exhaustion positive, basket agreement between `0` and `1`, and directional edge non-negative;
-- calendar windows must be non-negative;
+- calendar windows must be `0` through `1440` minutes, and the pre-news block may not exceed the lookahead window;
+- session and rollover hours must be `0` through `23`;
 - outcome horizons must be positive and ordered, and target/stop ATR distances positive;
-- baseline lookback must be at least `50`, with minimum samples between `10` and the lookback;
-- dashboard rows must be `1` through `37`, signal TTL at least `30`, tick lookback at least `5`, and minimum good ticks at least `1`;
-- historical lookback and step must be positive, warmup at least `100`, per-profile signal cap at least `10`, and Autotune minimum signals at least `10`.
+- baseline lookback must be `50` through `5000`, with minimum samples between `10` and the lookback;
+- dashboard rows must be `1` through `37`, signal TTL at least `30`, tick lookback `5` through `300`, and minimum good ticks at least `1`;
+- historical lookback must be `1` through `365` days, step `1` through `60` minutes, warmup `100` through `10000`, per-profile evaluation cap `10` through `1000`, and Autotune minimum signals at least `10`.
 
 ## Practical Tuning
 
 Start with the defaults and change one category at a time. Lower `MinDisplayConfidence` only when investigating a quiet scanner; raising it reduces displayed candidates. Wider spread limits increase exposure to rollover and thin-liquidity conditions, so review execution cost and false-breakout behavior before relaxing gates.
 
-Work scales primarily with the number of symbol/timeframe profiles. The default 28 symbols and nine timeframes create 252 profiles. Tick-quality samples are reused across profiles sharing a symbol and quote timestamp, but rate, ATR, state, and scoring work still increase with profile count. Reduce the symbol basket or timeframes if scan duration becomes excessive.
+Work scales primarily with the number of symbol/timeframe profiles. The default 28 symbols and nine timeframes create 252 profiles, within the 256-profile maximum. Tick-quality samples are reused across profiles sharing a symbol and quote timestamp, but rate, ATR, state, and scoring work still increase with profile count. Reduce the symbol basket or timeframes if scan duration becomes excessive.

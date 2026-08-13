@@ -28,7 +28,7 @@ Require deliberate human review for changes that:
 - add trading, account, network, DLL, file, or persistence capabilities;
 - enable notifications by default or materially increase alert frequency;
 - alter score language toward financial advice or promised outcomes;
-- materially change historical objective selection or runtime autotune application;
+- materially change historical objective selection or Autotune recommendation behavior;
 - move scanning away from the timer path;
 - introduce credentials or external services.
 

@@ -73,7 +73,7 @@ M5 and M15 context are used even when higher timeframes are scanned. Strong shor
 
 `UseEconomicCalendarContext=false` by default. When enabled, FXNews uses only the built-in MT5 economic calendar. It does not use external feeds, `WebRequest`, or DLLs.
 
-Calendar context can cap signals immediately before high-impact releases when configured, slightly support just-released events when price action agrees, or apply uncertainty caps when relevant events are nearby but not yet resolved.
+Calendar context can cap signals immediately before high-impact releases when configured and apply proximity/uncertainty caps when qualifying events are nearby. It does not derive economic surprises or a directional post-release interpretation from calendar values.
 
 Dashboard calendar tags:
 
@@ -85,11 +85,11 @@ Dashboard calendar tags:
 
 ## Alert Grouping
 
-Correlated alerts are grouped by dominant currency flow, such as `USD-` for broad USD weakness. The dashboard marks a group leader using execution quality, score, freshness, flow confirmation, and spread-to-ATR. `ShowOnlyGroupLeaders=true` suppresses correlated member rows.
+Correlated alerts are grouped by dominant currency flow, such as `USD-` for broad USD weakness. FXNews dispatches at most the group leader, selected using execution quality, score, freshness, flow confirmation, and spread-to-ATR. `ShowOnlyGroupLeaders=true` additionally hides correlated member rows on the dashboard.
 
 ## Historical Validation Mode
 
-`FXNEWS_MODE_VALIDATION` is a built-in historical simulation. It pulls closed M1 bars from MT5's local history database for every configured symbol, walks backward-to-forward over the last `HistoricalLookbackDays`, simulates symbol/timeframe alert candidates, evaluates 5/15/30 minute forward MFE/MAE outcomes, writes the detailed summary to the MT5 Journal, and shows only a completion message on the chart.
+`FXNEWS_MODE_VALIDATION` is a built-in historical simulation. It pulls closed M1 bars from MT5's local history database for every configured symbol, samples evenly distributed scan-timeframe boundaries over the last `HistoricalLookbackDays`, simulates symbol/timeframe alert candidates, evaluates 5/15/30 minute forward target/stop and normalized R outcomes only across continuous M1 data, writes the detailed summary to the MT5 Journal, and shows only a completion message on the chart.
 
 This mode does not write CSV logs or report files. The report includes signal count, average score, profit-factor proxy, average R, target-first and stop-first rates, score edge, and bucket quality.
 
@@ -103,4 +103,4 @@ Historical scoring is an M1-bar approximation, not an exact replay of the Live s
 
 `FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current historical parameter baseline and eight fixed candidates. The report shows the best candidate, the current baseline, and differences in 30-minute R, target-first rate, profit-factor proxy, and score edge.
 
-Autotune applies the best candidate to runtime setting copies only when the sample count reaches `AutotuneMinSignals` and the objective exceeds the current baseline. It does not learn continuously, fit an unrestricted model, or permanently rewrite MT5 inputs. Reloading the indicator restores values from the input dialog.
+Autotune reports the best candidate when the sample count reaches `AutotuneMinSignals` and the objective exceeds the current baseline. It does not apply settings, learn continuously, fit an unrestricted model, or rewrite MT5 inputs. Validate the recommendation on an external holdout period before entering any settings manually.

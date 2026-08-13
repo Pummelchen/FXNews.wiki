@@ -35,15 +35,15 @@ The work is bounded by the configured symbol/timeframe profile count and fixed i
 | Signal lifecycle | Track candidates, confirmation, active signals, expiry, failures, and cooldowns | `CalculateScoresAndUpdateState` and state helpers |
 | Correlation groups | Group common currency-flow events and choose a leader | `UpdateAlertGroups` and group helpers |
 | Dashboard | Render status, optional diagnostics, active rows, and recent-history fallback | `UpdateDashboard`, `CollectDashboardSignals`, `SetDashboardRow` |
-| Alerts | Send opt-in sound and terminal push notifications | `SendOptionalAlert` |
-| Historical modes | Simulate closed M1 history, report results, and optionally apply runtime settings | `RunHistoricalOperatingMode`, `RunHistoricalBacktest`, report builders |
+| Alerts | Dispatch opt-in sound and terminal push notifications after correlation grouping, subject to per-profile and global rate limits | `DispatchPendingAlerts`, `SendOptionalAlert` |
+| Historical modes | Simulate closed, continuous M1 history and report validation or advisory Autotune results | `RunHistoricalOperatingMode`, `RunHistoricalBacktest`, report builders |
 | Calendar context | Cache relevant events from MT5's built-in economic calendar | `RefreshCalendarCache` and calendar helpers |
 
 ## State and Output
 
 Each symbol/timeframe combination is represented by a `SymbolProfile`. Profiles hold current market data, component scores, signal state, cooldowns, baseline references, and dashboard metadata. Snapshot, spread, session-baseline, calendar, and recent-signal data remain in memory for the current indicator session.
 
-Output is limited to chart label objects, optional sound alerts, optional MT5 push notifications, and Journal lines for diagnostics or historical reports. Autotune changes effective runtime copies only; reloading the indicator restores values from the input dialog.
+Output is limited to chart label objects, optional sound alerts, optional MT5 push notifications, and Journal lines for diagnostics or historical reports. Each attachment uses a distinct object namespace, and `InstanceId` can provide a stable namespace. Autotune changes no runtime setting; it reports an advisory recommendation to the Journal.
 
 ## Historical Model Boundary
 

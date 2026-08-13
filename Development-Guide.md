@@ -36,7 +36,7 @@ Review `EnableSoundAlert`, `EnablePushNotification`, alert state, cooldowns, and
 
 ### Validation and Autotune
 
-Review `RunHistoricalOperatingMode()`, `RunHistoricalBacktest()`, historical score helpers, candidate construction, the objective function, runtime application, and Journal report builders. Results depend on broker history quality and must not be presented as proof of future performance.
+Review `RunHistoricalOperatingMode()`, `RunHistoricalBacktest()`, historical score helpers, candidate construction, the objective function, and Journal report builders. Autotune recommendations must remain advisory; results depend on broker history quality and must not be presented as proof of future performance.
 
 ## Repository Conventions
 

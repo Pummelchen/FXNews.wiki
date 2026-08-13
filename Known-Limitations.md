@@ -10,7 +10,7 @@ The following constraints are part of the current project state and should be co
 - Tick-quality scoring depends on `CopyTicks` availability and coverage.
 - Economic-calendar behavior depends on MT5 calendar availability.
 - Dashboard appearance can vary with terminal build, chart width, font rendering, and display settings.
-- Autotune applies settings only to the current indicator session; it cannot rewrite read-only MQL5 input values.
+- Autotune is advisory only: it cannot apply settings, rewrite read-only MQL5 input values, or provide a built-in holdout period.
 - Historical scoring is an M1-bar approximation and does not reproduce the complete Live scoring pipeline.
 - The current historical interface always ends at the latest closed M1 bar; it has no end-date or built-in train/test split for true out-of-sample testing.
 

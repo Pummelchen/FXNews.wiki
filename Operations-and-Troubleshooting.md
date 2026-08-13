@@ -74,7 +74,7 @@ Test alerts only in a controlled terminal. Push messages leave the local chart c
 
 ## Validation or Autotune Has Too Few Signals
 
-Confirm M1 history depth, loaded symbol count, tested profile count, warmup size, simulation step, confidence threshold, and per-profile signal cap in the Journal report. A low sample count prevents Autotune from applying a candidate. Do not lower `AutotuneMinSignals` merely to force a result.
+Confirm M1 history depth, loaded symbol count, tested profile count, warmup size, simulation step, confidence threshold, and per-profile evaluation cap in the Journal report. A low sample count prevents Autotune from recommending a candidate. Do not lower `AutotuneMinSignals` merely to force a result.
 
 Historical scoring is an approximation of Live behavior. See [Validation and Autotune](Validation-and-Autotune) for its limitations and the correct runtime-settings workflow.
 
