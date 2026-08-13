@@ -2,6 +2,12 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 2.3 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 2.3 (`#property version "2.300"`).
+- No indicator behavior, scoring, default value or enforced bound changed in this revision.
+  The ten-row recent-signal list and its thirty-second minimum dwell are carried by 2.2.
+
 ## 2.2 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 2.2 (`#property version "2.200"`).
