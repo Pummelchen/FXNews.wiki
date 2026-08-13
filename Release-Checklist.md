@@ -5,6 +5,7 @@ FXNews has no automated packaging or deployment pipeline. Use this checklist for
 ## Source and Documentation
 
 - Confirm the intended commit and review the complete diff.
+- Confirm the first-line source version comment and `#property version` agree with the current [Changelog](Changelog) entry.
 - Confirm `#property strict`, chart-window indicator behavior, and zero-plot behavior remain intentional.
 - Confirm no trade, account, file-persistence, `WebRequest`, socket, database, external-feed, or DLL capability was introduced without explicit approval.
 - Confirm every input, default, and enforced bound is current in [Configuration](Configuration).

@@ -15,3 +15,4 @@
 - [Safety and Security](Safety-and-Security)
 - [Release Checklist](Release-Checklist)
 - [Known Limitations](Known-Limitations)
+- [Changelog](Changelog)

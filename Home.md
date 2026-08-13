@@ -12,6 +12,10 @@ FXNews is a chart-only MetaTrader 5 custom indicator for discretionary FX market
 
 FXNews writes chart labels during Live operation. Validation and Autotune write detailed reports to the MT5 Journal. Optional live diagnostics and score-debug settings can also write Journal entries.
 
+## Current Version
+
+The current source version is **1.1** (`#property version "1.100"`). See [Changelog](Changelog) for versioned changes.
+
 ## Main Pages
 
 - [Installation](Installation)
@@ -25,6 +29,7 @@ FXNews writes chart labels during Live operation. Validation and Autotune write 
 - [Safety and Security](Safety-and-Security)
 - [Release Checklist](Release-Checklist)
 - [Known Limitations](Known-Limitations)
+- [Changelog](Changelog)
 
 ## Project Structure
 
