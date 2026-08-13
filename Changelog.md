@@ -2,6 +2,15 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.5 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 1.5 (`#property version "1.500"`).
+- No indicator behavior, scoring, default value or enforced bound changed in this revision.
+- Tooling only: `tools/build-macos.sh` now fails with a clear message when the source
+  path contains a space. MetaEditor's `/compile:` switch silently does nothing in that
+  case, which rules out compiling in place under `MQL5/Indicators/`. Compile from a
+  space-free checkout and copy the `.ex5` across, or use the MetaEditor GUI.
+
 ## 1.4 — 2026-08-13
 
 Correctness and performance hardening from a full production-readiness audit. Every
