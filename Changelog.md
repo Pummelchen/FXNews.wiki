@@ -16,6 +16,11 @@ the continuation term leaves it when snapshot history is insufficient. Each blen
 renormalised over whatever was actually measured. An unmeasurable basket disagreement no
 longer contributes to the conflict penalty.
 
+Three consumers still treated the neutral placeholder as a measurement and were corrected in
+the same revision: the reason summary could print `positive=flow=0.62` for a basket that was
+never read, the row tooltip printed `FLOW 0.62` in the same situation and now prints
+`FLOW n/a`, and the neutral constants themselves were removed once no reader remained.
+
 The practical effect is small, because the existing cap ladder was already absorbing most of
 the distortion. With the basket unavailable, mid-quality candidates score 0 to 3 points
 higher, weak candidates up to 5 points lower, and strong candidates are unchanged because
