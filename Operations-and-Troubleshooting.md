@@ -5,9 +5,12 @@
 The chart reserves row 0 as spacing, displays activity status on row 1, optionally displays diagnostics on row 2, and starts signal rows at row 3. Labels use a fixed-width font. Text that exceeds the available chart width is shortened with `...`, while the complete text remains in the object tooltip.
 
 ```text
-FXNews - LIVE | scan=252 ok=252 bad=0 act=1 8.4ms 15:35:45
-01 EURUSD     M15  UP    82% RAW    LONDON     8s 0.12 NEWS_NONE LEAD:USD- BRK|FLOW|RAW
+FXNews - LIVE | scan=252 ok=252 bad=0 act=2 8.4ms 15:35:45
+01 EURUSD     M15  UP    82% LONDON       8s 0.12 NEWS_OFF           LEAD:USD-(4)             BRK+ FLOW+ EXEC+ TICK_OK
+02 GBPJPY     H1   DOWN  71% LONDON      24s 0.19 NEWS_NONE          MEM:JPY+(3)              IMP+ FLOW? EXEC+ TICK_THIN
 ```
+
+Columns are rank, symbol, scan timeframe, direction, score, session, event age, spread-to-ATR cost, calendar state, correlation group, and reason tags. A group tag carries its member count when the group has more than one member. `FLOW?` means the currency basket produced no reading for that pair, and `NEWS_OFF` means calendar context is switched off — neither is a confirmation.
 
 Active rows must meet `MinDisplayConfidence` and are limited by `MaxDashboardRows`. They are ranked by displayed score, group leadership, execution quality, freshness, and spread cost. If no active row qualifies, FXNews shows up to five recent signals at `75%` or higher. Recent rows use local computer timestamps and refresh at most every 10 seconds.
 

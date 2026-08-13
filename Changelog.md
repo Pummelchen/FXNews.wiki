@@ -2,6 +2,139 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.4 — 2026-08-13
+
+Correctness and performance hardening from a full production-readiness audit. Every
+finding below was reproduced by source review and the result compiles at 0 errors,
+0 warnings.
+
+### Fixed — incorrect statements in the interface
+
+- The dashboard tag `FLOW+` and the reason text "currency basket confirms" were
+  driven by a `>= 0.62` test against a `0.62` sentinel that means *no basket
+  reading*. With `UseCurrencyStrength=false`, or whenever the basket had no samples
+  for a pair's currencies, every signal claimed confirmation that was never
+  computed. `CurrencyFlowQuality` now carries an explicit `available` flag and both
+  the tag and the reason text are gated on it. A new `FLOW?` tag marks the
+  not-evaluated case.
+- The reason text asserted "no high-impact news nearby" whenever the calendar state
+  was `NEWS_NONE` — including when `UseEconomicCalendarContext` was `false`, which
+  is the default. The disabled state is now a distinct `NEWS_OFF` tag and the claim
+  is gated on the calendar actually having been read.
+- Removed five hardcoded `"RAW"` placeholder literals: an unconditional tag on
+  every dashboard row, a fixed slot in both dashboard row formatters, the trailing
+  token in every push notification, and the "raw chart-only score" filler in every
+  reason string. Push notifications now end with the real tag list. The unused
+  `CompositeSignalScore` copy built to populate the alert slot was removed with it.
+- Degenerate dispersion produced maximum confidence. `RobustZ()` returned ±4.0 when
+  the median absolute deviation collapsed, which saturates the tick-rate and
+  tick-volume ramps at 1.00 — so thin, stalled or illiquid data scored highest. It
+  now returns 0.0 and the component contributes nothing.
+- Rate-limited alerts were discarded rather than deferred. `DispatchPendingAlerts()`
+  cleared pending state unconditionally, so an alert blocked by the per-profile
+  interval, the global cap, or group leadership was lost permanently, and
+  `strong_alert_handled` was set on a delivery that never happened — preventing that
+  signal from ever raising a strong alert again. Pending state is now cleared only
+  on an actual send or when the signal ends.
+- Basket currency strength normalised wall-clock moves by the ATR of whichever
+  timeframe happened to be listed first in `TimeframesToScan`. With a non-M1 first
+  entry every pair strength collapsed toward zero and flow scoring silently fell
+  back to neutral. Strength now uses a genuine per-symbol M1 ATR, and the
+  misleading `*_m1` profile fields were renamed to `*_trigger`.
+- `SmoothStep()` silently inverted when `edge0 > edge1`, scoring 1.00 for adverse
+  moves and 0.00 for favourable ones. It now orients its edges, and the three
+  inputs that could reach that state are range-checked (see Enforced Input Bounds).
+- Merged calendar proximity treated any non-positive value as absent, discarding
+  every already-released event and selecting the furthest past event when both
+  currencies had one. It now compares absolute distance and uses the per-currency
+  relevance flags.
+- Session baseline readiness was written twice from pre- and post-update sample
+  counts, so on the crossing sample the flag went true while the z-scores still
+  held the previous scan's values; a new session bucket also inherited the previous
+  bucket's scores. Readiness is now assigned once and the z-scores are zeroed when
+  the baseline is not ready.
+- Blocked-signal debug rows could only ever show the UP direction, because both
+  composites carry `raw_score` 0 while blocked and the selection compared them.
+  Selection is now by which direction was actually rejected.
+- Speed z-scores compared a signed measurement against an unsigned baseline in both
+  the live and historical scorers, so the score was never centred. Both baselines
+  are now signed.
+
+### Fixed — dead code
+
+- `ImpulseQuality.speed_60s_z` was assigned from a full robust-Z computation twice
+  per profile per scan and never read; `speed60` in the historical scorer was the
+  same computation, per bar per direction per profile per candidate. Both removed;
+  both models now use the 5/10/30 second triple that was always the live behaviour.
+- `SymbolProfile.status_message` carried seven distinct failure descriptions —
+  `SymbolSelect` errors, fallback resolution failures, duplicate profiles, invalid
+  point/digits, `SymbolInfoTick` errors, invalid quotes — and was never read, so a
+  broker symbol mismatch or a dead feed only moved the aggregate `bad=` counter.
+  Each distinct message is now printed once per change and the first unresolved
+  profile appears in the status-row tooltip.
+- `SymbolProfile.group_member_count` was computed by a dedicated pass over all
+  profiles and discarded. It is now shown on the row as `LEAD:EUR+(4)`.
+- `BLOCK_FAKEOUT` was declared with a display string but never assigned by any code
+  path. Removed.
+- The diagnostics line reported `objects=40`, the compile-time ceiling, rather than
+  the live object count. It now reports `objects=<live>/<max>`.
+
+### Changed — performance
+
+- Symbol identity is interned once and first-profile-per-symbol is precomputed,
+  removing roughly 30 million string-uppercase allocations per scan at the default
+  252-profile basket. The cache rebuilds only when a broker symbol is substituted.
+- Snapshot rate statistics are computed once per profile per scan instead of eight
+  times, using the exact identity that `median(d·r) = d·median(r)` with MAD
+  invariant under the sign flip.
+- Median spread and robust spread z now share one sort instead of each allocating
+  and sorting their own copy of the same ring.
+- All hot-path statistics use preallocated scratch buffers.
+- Dashboard rows are ranked with a partial selection sort limited to the rows that
+  will actually be drawn, and formatted once instead of twice.
+- `CompositeSignalScore` copies were removed from the alert-grouping and dashboard
+  loops in favour of const references.
+- Autotune evaluates the baseline and all eight candidates against a single load of
+  each symbol's M1 history instead of reloading it nine times, and prints per-symbol
+  progress so a long run is observably alive.
+- Historical outcome evaluation stops scanning once the horizon result is decided.
+
+### Changed — configuration
+
+- `MAX_PROFILES` raised from `256` to `288`, so the largest configuration the inputs
+  can express (32 symbols × 9 timeframes) can no longer be rejected at startup. The
+  default basket is 252 profiles.
+- New inputs `TickRateBaselinePerSec` (`0.18`) and `TickVolumeRatioScale` (`0.35`)
+  expose calibration constants that were previously hardcoded, with a source comment
+  conceding that FX tick feeds differ by broker.
+- `CopyTicks` requests are bounded by an explicit cap rather than asking for every
+  tick in the window.
+- Session, rollover and calendar context now share one clock. Calendar refresh
+  previously used `TimeTradeServer()` while session classification used
+  `TimeCurrent()`, so a signal could be scored in one session and its calendar
+  context resolved against another.
+
+### Added
+
+- `tools/build-macos.sh`: a gated MetaEditor compile wrapper for the MetaQuotes
+  Wine bundle on macOS. Exits non-zero on any error **or** warning.
+
+### Migration notes
+
+- **A customised preset may now fail to load.** `MinBasketAgreementForHighScore`
+  must be above `0.45`, `MinDirectionalEdgeForHighScore` above `0`, `M5RejectAtr`
+  below `0.35` and `M15RejectAtr` below `0.30`. Values outside these ranges were
+  previously accepted and silently inverted the corresponding score ramp. All stock
+  defaults pass.
+- **`MinImpulseZForSignal` should be re-validated.** The speed baseline is now
+  centred, so z-scores read higher for the same market and the `1.25` default was
+  derived against the previous uncentred distribution. Run Validation before and
+  after on the same history and compare signal counts and score buckets.
+- **Expect fewer high scores on thin data.** This is the degenerate-dispersion fix
+  landing, not a regression.
+- **Dashboard row format changed.** The `RAW` column is gone and group tags carry a
+  member count. Check column fit at your usual chart width.
+
 ## 1.3 — 2026-08-13
 
 - Changed the default `ScanIntervalSeconds` from `1` to `2` to reduce recurrent live-scan load for the default 28-symbol, 9-timeframe configuration.

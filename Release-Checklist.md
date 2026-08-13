@@ -9,16 +9,18 @@ FXNews has no automated packaging or deployment pipeline. Use this checklist for
 - Confirm `#property strict`, chart-window indicator behavior, and zero-plot behavior remain intentional.
 - Confirm no trade, account, file-persistence, `WebRequest`, socket, database, external-feed, or DLL capability was introduced without explicit approval.
 - Confirm every input, default, and enforced bound is current in [Configuration](Configuration).
+- Confirm no user-facing string contains a placeholder or filler token, and that no tag or reason wording can assert a component that was not evaluated.
 - Confirm README and wiki links resolve and terminology is consistent.
 - Confirm generated `*.ex5`, logs, tester data, profiles, caches, and temporary files are not staged.
 
 ## Compile
 
 - Place `FXNews.mq5` in `MQL5/Indicators/FXNews/`.
-- Compile in MetaEditor.
+- Compile in MetaEditor, or run `./tools/build-macos.sh` and confirm it exits zero.
 - Record the MetaTrader 5 and MetaEditor build numbers.
 - Record the compiler result and review every warning.
 - Do not release when compilation has errors or unexplained warnings.
+- Run the dead-code census in [Testing and Validation](Testing-and-Validation). A clean compile does not cover it: the MQL5 compiler warns only about variables that are never touched at all.
 
 ## Controlled Runtime Validation
 

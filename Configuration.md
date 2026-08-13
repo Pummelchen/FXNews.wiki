@@ -28,7 +28,7 @@ CHFJPY,AUDNZD,AUDCAD,AUDCHF,NZDCAD,NZDCHF,CADCHF
 
 | Input | Default | Purpose |
 | --- | --- | --- |
-| `RangeLookbackM1` | `30` | Completed scan-timeframe bars used to construct the breakout range. |
+| `RangeLookbackM1` | `30` | Completed **scan-timeframe** bars used to construct the breakout range. The name is historical and is kept so existing presets keep loading; the unit is bars of the profile's own timeframe, not minutes. |
 | `ATRPeriod` | `14` | ATR lookback used for normalization and execution-cost checks. |
 | `BreakoutBufferATR` | `0.10` | ATR fraction used as one component of the breakout buffer. |
 | `MinBreakoutBufferPips` | `1.0` | Absolute minimum breakout buffer in pips. |
@@ -61,12 +61,16 @@ Severe execution failures block a signal. Mediocre but permitted execution can c
 | Input | Default | Purpose |
 | --- | --- | --- |
 | `UseImpulseBreakoutEngine` | `true` | Enables impulse scoring. |
-| `MinImpulseZForSignal` | `1.25` | Minimum robust directional speed z-score for an impulse candidate. |
+| `MinImpulseZForSignal` | `1.25` | Minimum robust directional speed z-score for an impulse candidate. Since 1.4 the speed baseline is centred on a signed distribution, so z-scores read higher than they did for the same market. Re-validate this threshold against your own history rather than assuming the default still corresponds to the same strictness. |
 | `MaxExhaustionAtr` | `2.2` | ATR extension at which impulse exhaustion penalties begin. |
 | `UseTickRateScoring` | `true` | Includes snapshot-derived tick-rate support in impulse scoring. |
 | `UseCopyTicksForImpulse` | `true` | Uses MT5 tick history to assess sample quality. |
 | `CopyTicksLookbackSeconds` | `60` | Tick-history lookback window. |
 | `MinCopyTicksForGoodQuality` | `12` | Minimum valid ticks required for `TICK_OK` quality. |
+| `TickRateBaselinePerSec` | `0.18` | Snapshot tick rate treated as a quiet market. Tick delivery differs by broker, so calibrate this against an observed quiet session rather than leaving it at the default. |
+| `TickVolumeRatioScale` | `0.35` | Tick-volume ratio spread treated as one z unit. |
+
+Both calibration inputs were hardcoded constants before 1.4.
 
 ## Currency Flow and Multi-Timeframe Context
 
@@ -74,11 +78,13 @@ Severe execution failures block a signal. Mediocre but permitted execution can c
 | --- | --- | --- |
 | `UseCurrencyStrength` | `true` | Enables configured-basket currency-flow confirmation. |
 | `UseRobustCurrencyStrength` | `true` | Uses spread-aware inverse-volatility weighting for basket strength. |
-| `MinBasketAgreementForHighScore` | `0.60` | Minimum weighted basket agreement required for unrestricted high scores. |
-| `MinDirectionalEdgeForHighScore` | `0.20` | Minimum base-versus-quote directional strength edge for unrestricted high scores. |
+| `MinBasketAgreementForHighScore` | `0.60` | Minimum weighted basket agreement required for unrestricted high scores. Must be above `0.45`, which is the fixed lower edge of the agreement ramp. |
+| `MinDirectionalEdgeForHighScore` | `0.20` | Minimum base-versus-quote directional strength edge for unrestricted high scores. Must be above `0`. |
 | `UseMultiTimeframeContextCaps` | `true` | Enables M5 and M15 directional-rejection score caps. |
-| `M5RejectAtr` | `-0.35` | M5 ATR-normalized directional threshold used for strong rejection. |
-| `M15RejectAtr` | `-0.25` | M15 ATR-normalized directional threshold used for strong rejection. |
+| `M5RejectAtr` | `-0.35` | M5 ATR-normalized directional threshold used for strong rejection. Must be below `0.35`, the upper edge of the M5 context ramp. |
+| `M15RejectAtr` | `-0.25` | M15 ATR-normalized directional threshold used for strong rejection. Must be below `0.30`, the upper edge of the M15 context ramp. |
+
+Each reject level is the *lower* edge of a rising score ramp. A value at or above the corresponding upper edge would invert the ramp and score moves against the signal as confirmation, so 1.4 rejects those values at initialization instead of accepting them.
 
 ## Economic Calendar
 
@@ -112,7 +118,7 @@ Push notifications require terminal-level notification configuration. Alert disp
 | Input | Default | Purpose |
 | --- | --- | --- |
 | `UseSessionAwareBaselines` | `true` | Maintains separate rolling baselines for Asia, London, New York, overlap, rollover, and other periods. |
-| `BaselineLookbackSamples` | `500` | Maximum rolling sample memory used by session baselines. |
+| `BaselineLookbackSamples` | `500` | Exponential decay horizon for session baselines. Despite the name this is not a hard rolling window: old samples decay in influence, they never drop out of the average. |
 | `MinBaselineSamples` | `50` | Samples required before session-specific z-scores are trusted. |
 | `ShowSessionOnDashboard` | `true` | Includes the current session name in active dashboard rows. |
 | `AsiaStartHourServer` | `0` | Asia session start hour in broker server time. |
@@ -149,11 +155,11 @@ The recent-history fallback retains at most five unique symbol/timeframe/directi
 | `OutcomeHorizonMinutes3` | `30` | Third forward outcome horizon. Must not be shorter than the second. |
 | `OutcomeTargetAtr` | `0.50` | Favorable target distance in ATR for historical outcome evaluation. |
 | `OutcomeStopAtr` | `0.35` | Adverse stop distance in ATR for historical outcome evaluation. |
-| `HistoricalLookbackDays` | `90` | Number of days loaded backward from the latest closed M1 bar. |
+| `HistoricalLookbackDays` | `90` | Calendar days loaded backward from the latest closed M1 bar, weekends included. The default therefore covers roughly 64 trading days. |
 | `HistoricalStepMinutes` | `1` | M1 simulation step size. |
 | `HistoricalWarmupBars` | `500` | Minimum M1 warmup before historical evaluation starts. |
 | `HistoricalMaxSignalsPerProfile` | `250` | Maximum evenly distributed historical evaluation points per symbol/timeframe profile. |
-| `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune reports a recommendation. |
+| `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune reports a recommendation. Candidates below this floor are not ranked at all; if the best candidate is below it, the report states that no recommendation was produced instead of printing settings. |
 
 Historical scoring is a bar-based approximation and does not exactly reproduce the Live scanner. See [Validation and Autotune](Validation-and-Autotune) and [Signal Logic](Signal-Logic).
 
@@ -163,22 +169,24 @@ Historical scoring is a bar-based approximation and does not exactly reproduce t
 
 - scan interval, display interval, and quote age must be positive;
 - `MinDisplayConfidence` must be `1` through `99`, and `StrongAlertConfidence` must be between it and `100`;
-- symbol text, timeframe text, and instance identifiers are length-bounded; no more than 32 symbols or 256 profiles may be configured;
+- symbol text, timeframe text, and instance identifiers are length-bounded; no more than 32 symbols or 288 profiles may be configured;
 - range lookback must be `10` through `500`, ATR period `2` through `200`, and breakout buffers non-negative;
 - absolute spread limit must be positive and median multiplier greater than `1`;
 - both cooldowns must be positive;
 - spread-to-ATR, tick-gap, and spread-z limits must be positive;
 - minimum hold must be non-negative, full hold at least `1` and not shorter than minimum hold, and overextension positive;
-- impulse threshold must be non-negative, exhaustion positive, basket agreement between `0` and `1`, and directional edge non-negative;
+- impulse threshold must be non-negative, exhaustion positive, basket agreement above `0.45` and at most `1`, and directional edge above `0`;
+- `M5RejectAtr` must be below `0.35` and `M15RejectAtr` below `0.30`, both at or above `-5`;
+- `TickRateBaselinePerSec` must be in `(0, 100]` and `TickVolumeRatioScale` in `(0, 10]`;
 - calendar windows must be `0` through `1440` minutes, and the pre-news block may not exceed the lookahead window;
 - session and rollover hours must be `0` through `23`;
 - outcome horizons must be positive and ordered, and target/stop ATR distances positive;
 - baseline lookback must be `50` through `5000`, with minimum samples between `10` and the lookback;
-- dashboard rows must be `1` through `37`, signal TTL at least `30`, tick lookback `5` through `300`, and minimum good ticks at least `1`;
+- dashboard rows must be `1` through `37`, signal TTL `30` through `3600`, scan and display intervals at most `3600`, tick lookback `5` through `300`, and minimum good ticks at least `1`;
 - historical lookback must be `1` through `365` days, step `1` through `60` minutes, warmup `100` through `10000`, per-profile evaluation cap `10` through `1000`, and Autotune minimum signals at least `10`.
 
 ## Practical Tuning
 
 Start with the defaults and change one category at a time. Lower `MinDisplayConfidence` only when investigating a quiet scanner; raising it reduces displayed candidates. Wider spread limits increase exposure to rollover and thin-liquidity conditions, so review execution cost and false-breakout behavior before relaxing gates.
 
-Work scales primarily with the number of symbol/timeframe profiles. The default 28 symbols and nine timeframes create 252 profiles, within the 256-profile maximum. Tick-quality samples are reused across profiles sharing a symbol and quote timestamp, but rate, ATR, state, and scoring work still increase with profile count. Reduce the symbol basket or timeframes if scan duration becomes excessive.
+Work scales primarily with the number of symbol/timeframe profiles. The default 28 symbols and nine timeframes create 252 profiles, within the 288-profile maximum — which is sized to the largest configuration the inputs can express, so a legal symbol/timeframe list can never be rejected at startup. Tick-quality samples are reused across profiles sharing a symbol and quote timestamp, but rate, ATR, state, and scoring work still increase with profile count. Reduce the symbol basket or timeframes if scan duration becomes excessive.

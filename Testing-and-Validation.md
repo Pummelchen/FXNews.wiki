@@ -7,7 +7,7 @@ FXNews currently has no repository-local automated test framework or CI workflow
 | Change type | Required checks |
 | --- | --- |
 | Wiki or README only | Check links, spelling, source consistency, input coverage, terminology, and staged files |
-| Any `FXNews.mq5` change | Compile in MetaEditor and record errors and warnings |
+| Any `FXNews.mq5` change | Compile (`./tools/build-macos.sh` on macOS) and record errors and warnings, then run the dead-code census below |
 | Startup or input handling | Attach with valid defaults and verify intended invalid-input rejection |
 | Scoring or state | Run a Live scan in a demo terminal and inspect reasons, caps, state transitions, and cooldowns |
 | Dashboard | Verify status, optional diagnostics, active rows, history fallback, tooltips, resizing, and cleanup |
@@ -15,15 +15,33 @@ FXNews currently has no repository-local automated test framework or CI workflow
 | Calendar | Test with calendar context disabled and enabled when MT5 data is available |
 | Historical logic | Run Validation and/or Autotune and inspect the complete Journal report |
 
+## Dead-Code Census
+
+The compiler cannot do this, so it is a required manual step after any `FXNews.mq5` change. A clean build says nothing about whether a value is ever consumed.
+
+1. **Uncalled functions.** Every declared function should have at least one call site. Only `OnInit`, `OnDeinit`, `OnTimer`, and `OnCalculate` are legitimately uncalled.
+2. **Unused inputs, `#define`s, and globals.** Each should have at least one reference beyond its declaration.
+3. **Struct fields written but never read.** For every field, count occurrences of `.field` and classify each as a write (`.field =`, excluding `==`, `!=`, `>=`, `<=`) or a read. A field with writes and zero reads is dead — this check found `speed_60s_z`, `status_message`, and `group_member_count` in 1.4, two of which had been in the source for several releases.
+4. **Locals assigned and never read.** A local referenced exactly once in its function body is assigned and dropped; this found `speed60` in the historical scorer.
+5. **Placeholder literals.** Grep the user-facing formatters for constant strings sitting in format slots. Any token that appears on every row unconditionally is a placeholder, not a label.
+
 ## Manual Scenarios
 
 ### Compile and Startup
 
-Open `FXNews.mq5` in MetaEditor and compile it. Attach the compiled indicator to a chart in a demo or non-production terminal with default settings. Confirm the status line appears, no trade operation occurs, and no unexpected file is created.
+On macOS run `./tools/build-macos.sh` and confirm it exits zero; elsewhere open `FXNews.mq5` in MetaEditor and compile it. Attach the compiled indicator to a chart in a demo or non-production terminal with default settings. Confirm the status line appears, no trade operation occurs, and no unexpected file is created.
 
 ### Symbol and Timeframe Parsing
 
 Test comma, semicolon, newline, and tab-separated symbol lists, duplicate entries, unavailable symbols, and broker suffix/prefix variants. Test every supported timeframe token: `M1`, `M5`, `M15`, `M30`, `H1`, `H4`, `H8`, `H12`, and `D1`, including numeric and `PERIOD_` forms. Unsupported tokens should be skipped and valid symbol/timeframe profiles should initialize once.
+
+### Component Availability
+
+Run with `UseCurrencyStrength=false` and confirm no row shows `FLOW+` and no tooltip reads "currency basket confirms"; rows should show `FLOW?` and "currency basket not evaluated". With `UseEconomicCalendarContext=false`, confirm the calendar tag reads `NEWS_OFF` and no tooltip claims "no high-impact news nearby". Then enable each and confirm the affirmative wording returns only when a reading actually exists.
+
+### Alert Delivery
+
+With one channel enabled, force a burst that exceeds the per-profile interval and the global cap, and confirm that a suppressed alert is retried on a later scan rather than lost. Confirm that a strong upgrade blocked by the rate limiter can still be delivered afterwards. Read one push notification end to end and confirm every token in it means something.
 
 ### Scoring and State
 

@@ -30,7 +30,7 @@ The work is bounded by the configured symbol/timeframe profile count and fixed i
 | Component | Main responsibilities | Important functions |
 | --- | --- | --- |
 | Startup and profiles | Validate settings, parse symbols/timeframes, resolve broker symbols, allocate state | `OnInit`, `ValidateInputs`, `ParseSymbols`, `ParseTimeframes`, `EnsureSymbolReady` |
-| Market data | Read quotes and rates, calculate ATR/ranges, maintain snapshots and spread baselines, assess tick quality | `UpdateMarketData`, `CopyRates`, `CopyTicks`, baseline helpers |
+| Market data | Read quotes and rates, calculate ATR/ranges, maintain snapshots and spread baselines, assess tick quality | `UpdateMarketData`, `UpdateBasketAtr`, `UpdateSnapshotRateStats`, `UpdateSpreadStatistics`, `CopyRates`, `CopyTicks` |
 | Scoring | Combine execution, breakout, impulse, flow, regime, calendar, and practical caps | `BuildCompositeSignalScore`, evaluator functions |
 | Signal lifecycle | Track candidates, confirmation, active signals, expiry, failures, and cooldowns | `CalculateScoresAndUpdateState` and state helpers |
 | Correlation groups | Group common currency-flow events and choose a leader | `UpdateAlertGroups` and group helpers |
@@ -40,6 +40,8 @@ The work is bounded by the configured symbol/timeframe profile count and fixed i
 | Calendar context | Cache relevant events from MT5's built-in economic calendar | `RefreshCalendarCache` and calendar helpers |
 
 ## State and Output
+
+Per-scan statistics that do not vary by direction or lookback — snapshot rate median/MAD, spread median and robust z, the per-symbol M1 ATR used by the basket, and the interned symbol key with its first-profile-per-symbol flag — are computed once per profile per scan and cached on the profile. The identity cache is rebuilt only when a broker symbol is substituted.
 
 Each symbol/timeframe combination is represented by a `SymbolProfile`. Profiles hold current market data, component scores, signal state, cooldowns, baseline references, and dashboard metadata. Snapshot, spread, session-baseline, calendar, and recent-signal data remain in memory for the current indicator session.
 

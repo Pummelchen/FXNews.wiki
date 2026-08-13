@@ -5,12 +5,24 @@ FXNews intentionally keeps its implementation in `FXNews.mq5`. Prefer focused fu
 ## Local Workflow
 
 1. Edit `FXNews.mq5` or the relevant wiki page.
-2. Compile `FXNews.mq5` in MetaEditor.
+2. Compile. On macOS run `./tools/build-macos.sh`; elsewhere compile `FXNews.mq5` in MetaEditor.
 3. Attach the indicator to a chart in a demo or other non-production terminal.
 4. Run the focused checks described in [Testing and Validation](Testing-and-Validation).
 5. Keep generated MetaTrader artifacts out of Git.
 
-There is no repository-local install, build, lint, typecheck, format, test, migration, Docker, or deployment command. MetaEditor compilation is the available syntax and type validation path. The release and distribution process is not currently documented.
+`tools/build-macos.sh` drives MetaEditor through the Wine bundle that ships inside the MetaQuotes macOS build of MetaTrader 5. It resolves the compiler and prefix, converts macOS paths to the prefix's `Z:` drive mapping, decodes MetaEditor's UTF-16LE log, and **exits non-zero on any error or warning**, so it is usable as a commit gate. It is macOS-only and assumes the standard install locations:
+
+```text
+wine64    /Applications/MetaTrader 5.app/Contents/SharedSupport/wine/bin/wine64
+compiler  ~/Library/Application Support/net.metaquotes.wine.metatrader5/
+            drive_c/Program Files/MetaTrader 5/MetaEditor64.exe
+```
+
+Beyond that there is no repository-local install, lint, typecheck, format, test, migration, Docker, or deployment command. MetaEditor compilation is the available syntax and type validation path. The release and distribution process is not currently documented.
+
+### What the compiler will not catch
+
+The MQL5 compiler warns only about a variable that is never touched at all. Anything that is written — including by an initialiser — counts as used. Verified by probe: an initialised-but-unread local, a struct copied into a local and never read, a struct field assigned but never read, a tautological comparison, and an unreachable statement after `return` all compile with zero warnings. Three real defects fixed in 1.4 lived in exactly that gap. Do not treat a clean build as dead-code clearance; run the census in [Testing and Validation](Testing-and-Validation).
 
 ## Change Areas
 
@@ -41,6 +53,8 @@ Review `RunHistoricalOperatingMode()`, `RunHistoricalBacktest()`, historical sco
 ## Repository Conventions
 
 - Use source code as the authority when documentation differs.
+- Never let a component that could not be evaluated read as confirmation. A neutral placeholder value must not be able to satisfy a threshold that means "confirmed": carry an explicit availability flag and gate the tag and the wording on it.
+- No placeholder or filler text in anything the user sees. A format slot with a constant in it is a defect, not a label.
 - Keep score wording factual: the percentage is an event-quality ranking, not a win probability or trade recommendation.
 - Avoid unbounded work in `OnTimer()` and `ScanAll()`.
 - Validate `CopyRates` and `CopyTicks` results before accessing returned arrays.

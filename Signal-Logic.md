@@ -28,7 +28,7 @@ FXNews decomposes each directional candidate into explicit components:
 
 - Execution quality: spread, median spread, spread z-score, quote age, tick gap, and spread cost versus ATR.
 - Breakout structure: range compression, distance past the boundary, candle close location, hold time outside the range, body quality, wick rejection, and snapback risk.
-- Impulse quality: robust 5/10/30/60 second speed z-scores, acceleration, scan-timeframe candle expansion, tick rate, tick-volume z-score, continuation, and exhaustion risk.
+- Impulse quality: robust 5/10/30 second speed z-scores, acceleration, scan-timeframe candle expansion, tick rate, tick-volume z-score, continuation, and exhaustion risk.
 - Currency flow: base and quote strength, directional edge, weighted basket agreement, and conflict penalty.
 - Regime context: session quality, M5/M15 alignment, and volatility regime.
 - Calendar context: optional built-in MT5 economic-calendar proximity and high-impact context when enabled.
@@ -36,11 +36,15 @@ FXNews decomposes each directional candidate into explicit components:
 
 The raw component blend is mapped into a 0-100 score, then capped by hard practical rules. One strong feature cannot create an 80+ score by itself. Scores above 80 need good execution, real breakout or impulse quality, and no major context conflict. Scores above 90 require strong hold, strong flow, good regime context, and no serious uncertainty.
 
-## Status
+## Score Basis
 
-- `RAW`: chart-only raw composite score. Active rows show this label; compact history rows show only the percentage.
+Every displayed percentage is a chart-only raw composite score. Before 1.4 each row and every push notification carried a literal `RAW` label to say so; the label was a constant with no data behind it and has been removed. The score has always been raw and still is — the wording now lives here rather than being repeated as a fixed token on every row.
 
-Historical validation and autotune reports can help judge whether higher raw buckets are outperforming lower raw buckets for the current broker/feed. FXNews does not read calibration files and does not write score logs.
+Historical validation and autotune reports can help judge whether higher score buckets are outperforming lower buckets for the current broker/feed. FXNews does not read calibration files and does not write score logs.
+
+## Component Availability
+
+A component that could not be evaluated is never reported as confirmation. Currency flow carries an explicit availability flag: when `UseCurrencyStrength` is disabled, when the pair's currencies are unknown, or when the basket has no samples for them, the row shows `FLOW?` and the tooltip reads "currency basket not evaluated". The `FLOW+` tag and the "currency basket confirms" wording appear only when a basket reading actually exists. The same rule applies to calendar context.
 
 ## Hard Gates
 
@@ -65,7 +69,7 @@ The impulse engine detects tradable repricing from chart behavior only. It rewar
 
 ## Currency And Context
 
-Currency flow is calculated from the configured symbol basket with inverse-volatility and spread-aware weighting. UP means the base currency is strengthening against the quote currency. DOWN means the base currency is weakening against the quote currency.
+Currency flow is calculated from the configured symbol basket with inverse-volatility and spread-aware weighting, normalized by a per-symbol M1 ATR. Before 1.4 it used the ATR of whichever timeframe appeared first in `TimeframesToScan`, so a non-M1 first entry silently collapsed basket strength toward zero. UP means the base currency is strengthening against the quote currency. DOWN means the base currency is weakening against the quote currency.
 
 M5 and M15 context are used even when higher timeframes are scanned. Strong short-term rejection caps the score. Missing basket confirmation can still allow signals, but it caps high confidence; active basket conflict caps or blocks depending on settings.
 
@@ -77,15 +81,18 @@ Calendar context can cap signals immediately before high-impact releases when co
 
 Dashboard calendar tags:
 
-- `NEWS_PRE_BLOCK`
-- `NEWS_JUST_RELEASED`
-- `NEWS_HIGH_IMPACT_NEAR`
-- `NEWS_NONE`
-- `NEWS_UNAVAILABLE`
+- `NEWS_PRE_BLOCK` — a qualifying high-impact event is inside the pre-news block window.
+- `NEWS_JUST_RELEASED` — a qualifying event was released within the lookback window.
+- `NEWS_HIGH_IMPACT_NEAR` — a qualifying high-impact event is nearby.
+- `NEWS_NONE` — the calendar was read and nothing qualifying is nearby.
+- `NEWS_UNAVAILABLE` — calendar context is enabled but the terminal returned no data.
+- `NEWS_OFF` — `UseEconomicCalendarContext` is disabled, so no calendar was consulted.
+
+`NEWS_OFF` is distinct from `NEWS_NONE` on purpose. Before 1.4 the disabled case reported `NEWS_NONE`, and because the calendar is disabled by default every signal's reason text asserted "no high-impact news nearby" without a calendar ever having been read.
 
 ## Alert Grouping
 
-Correlated alerts are grouped by dominant currency flow, such as `USD-` for broad USD weakness. FXNews dispatches at most the group leader, selected using execution quality, score, freshness, flow confirmation, and spread-to-ATR. `ShowOnlyGroupLeaders=true` additionally hides correlated member rows on the dashboard.
+Correlated alerts are grouped by dominant currency flow, such as `USD-` for broad USD weakness. Rows show the group role and, where the group has more than one member, its size — for example `LEAD:USD-(4)`. FXNews dispatches at most the group leader, selected using execution quality, score, freshness, flow confirmation, and spread-to-ATR. `ShowOnlyGroupLeaders=true` additionally hides correlated member rows on the dashboard.
 
 ## Historical Validation Mode
 
@@ -103,4 +110,4 @@ Historical scoring is an M1-bar approximation, not an exact replay of the Live s
 
 `FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current historical parameter baseline and eight fixed candidates. The report shows the best candidate, the current baseline, and differences in 30-minute R, target-first rate, profit-factor proxy, and score edge.
 
-Autotune reports the best candidate when the sample count reaches `AutotuneMinSignals` and the objective exceeds the current baseline. It does not apply settings, learn continuously, fit an unrestricted model, or rewrite MT5 inputs. Validate the recommendation on an external holdout period before entering any settings manually.
+Autotune reports the best candidate only when its sample count reaches `AutotuneMinSignals` and its objective exceeds the current baseline. A candidate below that floor is not ranked, and if no candidate clears it the report states that no recommendation was produced and names the observed and required counts. It does not apply settings, learn continuously, fit an unrestricted model, or rewrite MT5 inputs. Validate the recommendation on an external holdout period before entering any settings manually.
