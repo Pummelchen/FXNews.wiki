@@ -2,6 +2,11 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.3 — 2026-08-13
+
+- Changed the default `ScanIntervalSeconds` from `1` to `2` to reduce recurrent live-scan load for the default 28-symbol, 9-timeframe configuration.
+- Bumped the source and MQL5 module metadata to version 1.3 (`#property version "1.300"`).
+
 ## 1.2 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 1.2 (`#property version "1.200"`).

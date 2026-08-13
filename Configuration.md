@@ -10,7 +10,7 @@ This page documents every input currently declared by `FXNews.mq5`. Defaults sho
 | `InstanceId` | empty | Optional stable chart-object namespace. Set a distinct value for each indicator instance on the same chart; an empty value receives a per-attachment namespace. |
 | `SymbolsToScan` | 28-pair basket shown below | Symbols used to build scan profiles. Accepts comma, semicolon, newline, or tab separators. Entries are deduplicated case-insensitively. |
 | `TimeframesToScan` | `M1,M5,M15,M30,H1,H4,H8,H12,D1` | Scan timeframes. Accepts the same separators plus numeric or `PERIOD_` forms. Unsupported and duplicate timeframes are skipped. |
-| `ScanIntervalSeconds` | `1` | Timer interval for market refresh, scoring, state updates, grouping, and alerts. |
+| `ScanIntervalSeconds` | `2` | Timer interval for market refresh, scoring, state updates, grouping, and alerts. This safer default reduces recurrent scan load for the 252-profile default basket. |
 | `DisplayUpdateSeconds` | `5` | Minimum interval between full dashboard rebuilds. The activity line may update between full rebuilds. |
 | `MinDisplayConfidence` | `60.0` | Minimum active-signal score shown on the dashboard and baseline threshold used by historical mode. |
 | `StrongAlertConfidence` | `70.0` | Strong-signal threshold used by confirmation, directional selection, reversal handling, and strong-alert upgrades. Must be at least `MinDisplayConfidence`. |
