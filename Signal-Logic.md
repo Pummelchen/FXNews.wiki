@@ -44,7 +44,14 @@ Historical validation and autotune reports can help judge whether higher score b
 
 ## Component Availability
 
-A component that could not be evaluated is never reported as confirmation. Currency flow carries an explicit availability flag: when `UseCurrencyStrength` is disabled, when the pair's currencies are unknown, or when the basket has no samples for them, the row shows `FLOW?` and the tooltip reads "currency basket not evaluated". The `FLOW+` tag and the "currency basket confirms" wording appear only when a basket reading actually exists. The same rule applies to calendar context.
+A component that could not be evaluated is excluded from the score rather than imputed with
+a neutral value: its weight drops to zero and it leaves the normaliser, so the remaining
+components are re-weighted over what was actually measured. This applies to currency flow,
+basket agreement, tick rate, continuation and calendar context. Imputing a neutral constant
+instead would drag every score toward that constant, penalising strong candidates and
+flattering weak ones precisely when the least information is available.
+
+A component that could not be evaluated is also never reported as confirmation. Currency flow carries an explicit availability flag: when `UseCurrencyStrength` is disabled, when the pair's currencies are unknown, or when the basket has no samples for them, the row shows `FLOW?` and the tooltip reads "currency basket not evaluated". The `FLOW+` tag and the "currency basket confirms" wording appear only when a basket reading actually exists. The same rule applies to calendar context.
 
 ## Hard Gates
 

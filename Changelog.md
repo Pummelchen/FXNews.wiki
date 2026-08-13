@@ -2,6 +2,26 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 1.7 — 2026-08-13
+
+- Bumped the source and MQL5 module metadata to version 1.7 (`#property version "1.700"`).
+- Components that could not be measured are now excluded from the score instead of being
+  imputed with a neutral constant. The composite already did this correctly for the
+  calendar; currency flow, basket agreement, tick rate and continuation did not.
+
+Specifically: the flow weight drops to zero when `UseCurrencyStrength` is off or the basket
+produced no reading; the basket-agreement term leaves the flow blend when no peer pairs were
+available; the tick-rate term leaves the impulse blend when `UseTickRateScoring` is off; and
+the continuation term leaves it when snapshot history is insufficient. Each blend is
+renormalised over whatever was actually measured. An unmeasurable basket disagreement no
+longer contributes to the conflict penalty.
+
+The practical effect is small, because the existing cap ladder was already absorbing most of
+the distortion. With the basket unavailable, mid-quality candidates score 0 to 3 points
+higher, weak candidates up to 5 points lower, and strong candidates are unchanged because
+`flow_absent_cap` at 84 binds either way. Scores are identical whenever the basket is
+available. This is a model-consistency fix, not a retune.
+
 ## 1.6 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 1.6 (`#property version "1.600"`).
