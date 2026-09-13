@@ -38,11 +38,11 @@ Review `SymbolsToScan`, `TimeframesToScan`, `ParseSymbols()`, `ParseTimeframes()
 
 ### Scoring
 
-Start with the relevant evaluator and then inspect `BuildCompositeSignalScore()` for weights and caps. Keep compact tags, human-readable reasons, live scoring, and historical scoring aligned where their models are intended to match. Material changes require both live observation and historical validation.
+Start with the relevant evaluator, then `ComposeSignalScore()` for weights and caps. The composer, `ComputeBreakoutStructure()`, `BlendImpulseScore()`, `ComposeRegimeScore()` and `BlendExecutionScore()` are pure and shared with the historical modes: change them once and both paths follow. Every component carries an availability flag; a new term must leave the blend and its normaliser when unmeasured, never sit at a neutral constant. Keep compact tags, human-readable reasons and caps on the same thresholds. Material changes require the self-test, a `--validation` run and live observation.
 
 ### Dashboard
 
-Review dashboard constants plus `UpdateDashboard()`, `CollectDashboardSignals()`, `SortDashboardSignals()`, formatting helpers, `FitDashboardText()`, and `CleanupDashboardObjects()`. Test different chart widths, row limits, diagnostics, blocked-signal mode, and recent-history fallback.
+Review dashboard constants plus `UpdateDashboard()`, `CollectDashboardSignals()`, `SortDashboardSignalsTopN()`, the row formatters, `FitDashboardText()`, `WrapLabelText()` and `CleanupDashboardObjects()`. Every row must fit the 63-character label budget; put detail in the tooltip. Test different chart widths, row limits, diagnostics, blocked-signal mode, and the recent-signal list.
 
 ### Alerts
 
@@ -50,7 +50,7 @@ Review `EnableSoundAlert`, `EnablePushNotification`, alert state, cooldowns, and
 
 ### Validation and Autotune
 
-Review `RunHistoricalOperatingMode()`, `RunHistoricalBacktest()`, historical score helpers, candidate construction, the objective function, and Journal report builders. Autotune recommendations must remain advisory; results depend on broker history quality and must not be presented as proof of future performance.
+Review `RunHistoricalBacktestSet()`, `ProcessHistoricalProfile()`, `BuildHistoricalBoundaryFeatures()`, `ScoreHistoricalBoundary()`, `EvaluateHistoricalOutcome()`, candidate construction, the objective function, and the report builders. Anything bar data cannot measure stays unavailable; do not approximate a live reading with a constant. Autotune recommendations must remain advisory; results depend on broker history quality and must not be presented as proof of future performance.
 
 ## Repository Conventions
 

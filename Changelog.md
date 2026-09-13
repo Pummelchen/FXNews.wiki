@@ -2,6 +2,40 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 3.0 — 2026-09-13
+
+Production audit of the whole indicator (120 tracked tasks, see the [Project Tracker](Project-Tracker)). Scoring semantics changed, one input was renamed and one added, so the major version moves.
+
+**Critical and high defects fixed**
+
+- `CalendarValueHistory` returns a success flag; it was stored as the event count, so an enabled calendar read past an empty array. A successful empty read is now a quiet calendar; only a failed call is unavailable. Undated events are ignored.
+- `CopyTicks` with a start time returns the *oldest* ticks, so bursts denser than the buffer read as stale exactly during news; the newest ticks are requested and filtered to the window.
+- The range box is anchored while a candidate or confirmed event is live; rebuilding it every scan absorbed the breakout bar at the next bar open and invalidated the event being tracked.
+- Autotune no longer switches the instance to LIVE (which wiped its report and could start alerts); both historical modes stay parked and draw the full report on the chart.
+- Run state is reset on every `OnInit`, so a second SELFTEST or backtest runs after a parameter change and stale rows do not survive it.
+- Quote freshness uses the trade-server clock and the connection state; the tick gap keeps the last real interval, so a stalled feed no longer reads as gap-free.
+- Confirmation: the age limit is `SignalTTLSeconds` (plus a full bar for `CONFIRM_BAR_CLOSE` candidates) instead of a hidden 300 s; a running signal is no longer re-gated on re-activation; the HYBRID hold clause needs a candidate start; reversals go through the candidate path and are judged against the age-free score.
+- Currency flow is scored leave-one-out so a pair cannot confirm itself; basket agreement never counts the symbol's own timeframes.
+- The terminal keeps only 63 characters of a label (verified on build 6193): every row is composed to that budget, the diagnostics line spans two rows, report lines wrap, and the character width is measured from the font.
+
+**Exclude-don't-impute, applied to every component.** Spread median and robust z, tick rate, tick volume, tick sample quality, the speed windows, acceleration, continuation, candle shape, M5/M15 context and both engines carry availability flags and leave the blend and the gates when unmeasured. The neutral sentinels (0.50, 0.65, -1.0, median = current spread) are gone. Blocked debug rows distinguish `no_movement_data` (engines cannot measure yet) from `no_breakout_or_impulse`; new reasons `spread_only_breakout` and `event_expired`.
+
+**Scoring.** One robust baseline per 5/10/30 s speed window; M5/M15 context reads the last closed bar; the MTF reject cap uses the raw reject levels; penalties act once (as caps); acceleration is ATR-normalised; the forming bar's tick volume is projected; thresholds round like the displayed percentage; tags, reasons and caps share one engine-confirm level (0.60). The blend and cap ladder are one function, `ComposeSignalScore`, shared with the historical modes.
+
+**Lifecycle and alerts.** Failed cooldown for abandoned candidates and for signals collapsing within 30 s; a five-second decay grace period; alert dispatch inside the terminal's limits (10 per sliding minute, 2 per scan, 30 s per profile) with bounded retries after a failed delivery; the alert text carries the score at delivery; a correlation group is bound once at activation.
+
+**Recent-signal list.** New input `RecentListMinScore` (default 75, validated against `MinDisplayConfidence`). Entries render on the scan they appear, keep their last displayable score when the signal fades, and leave only through capacity eviction (oldest past its 30 s dwell first); the flicker of removal and re-insertion is gone. Row tooltips carry the reason and tags.
+
+**Startup.** Broker aliases resolve at parse time (so `EURUSD` and `EURUSD.m` cannot fight over one symbol), unknown timeframe tokens reject initialisation, non-FX symbols are skipped with a message, symbols removed from Market Watch are re-selected, historical modes retry and name unavailable symbols, and the read-once input mirrors are gone. Validation: PERIOD_ lists accepted, `MinHoldSecondsForHighScore` at least 1, rollover hours must differ.
+
+**Historical modes.** Bars aggregate by time and tolerate missing minutes; outcomes pay the spread, share one target/stop definition across candidates, and gapped horizons are counted rather than scored as zero; the minute-scale speed windows carry their own proxy threshold and are never printed as `MinImpulseZForSignal`; spread per boundary comes from the bar, else the window median, else the symbol's current spread, with the mix reported; `HistoricalMaxSignalsPerProfile` is renamed `HistoricalMaxBoundariesPerProfile` (default 2000) and the report prints the coverage, loaded span and profiles with data; features are computed once per boundary for every candidate; a stopped run reports ABORTED.
+
+**Performance.** One M1 copy per symbol per scan, module-level rate and tick buffers, tick quality cached per quote, statistics only on new samples, shared components evaluated once per profile, score text only for rows that can be shown, alerted, recorded or debugged.
+
+**Tooling and tests.** `tools/census.py` automates the dead-code and placeholder census; `tools/selftest-macos.sh` runs the self-test, a VALIDATION or an AUTOTUNE pass headlessly through the terminal; `tools/build-macos.sh` gained a timeout, safe temp handling and `--install`. The self-test grew from 72 to 117 assertions and now covers the composer, the historical engine and the recent-signal list.
+
+**Removed.** Dead fields (`movement_15m_pips`, `flow.pass`, `rollover_penalty`, `importance_score`, `proximity_minutes`, `dominant_currency_flow`, `pending_alert_score`, the composite `direction`), unused parameters, unreachable branches, the constant `disk_io` slots and the `-` session placeholder.
+
 ## 2.3 — 2026-08-13
 
 - Bumped the source and MQL5 module metadata to version 2.3 (`#property version "2.300"`).

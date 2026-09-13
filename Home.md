@@ -14,7 +14,7 @@ FXNews writes chart labels during Live operation. Validation and Autotune write 
 
 ## Current Version
 
-The current source version is **2.3** (`#property version "2.300"`). See [Changelog](Changelog) for versioned changes.
+The current source version is **3.0** (`#property version "3.000"`). See [Changelog](Changelog) for versioned changes.
 
 ## Main Pages
 
@@ -34,6 +34,6 @@ The current source version is **2.3** (`#property version "2.300"`). See [Change
 
 ## Project Structure
 
-The product is intentionally compact. `FXNews.mq5` contains the complete indicator implementation, while `.gitignore` prevents MetaTrader build and runtime artifacts from entering source control. There is no package manager, database, container setup, automated test harness, or CI workflow in the repository.
+The product is intentionally compact. `FXNews.mq5` contains the complete indicator implementation; `tools/` holds the macOS build script, the dead-code census and the headless test harness; `.gitignore` prevents MetaTrader build and runtime artifacts from entering source control. There is no package manager, database, container setup or CI workflow in the repository.
 
 The source code is the authority when this wiki and the implementation disagree. User-visible behavior, settings, safety boundaries, and validation procedures should be updated here whenever the indicator changes.

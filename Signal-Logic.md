@@ -1,124 +1,126 @@
 # Signal Logic
 
 By default (`ShowActiveSignalRows=false`) the dashboard shows only the timestamped
-recent-signal list described below, and the detailed active rows are not drawn. The rest of
-this section describes those active rows, which appear when `ShowActiveSignalRows=true`.
+recent-signal list. The detailed active rows appear with `ShowActiveSignalRows=true`.
 
-FXNews displays current active candidates as ranked dashboard rows. A row includes the symbol, scan timeframe, direction, rounded raw score, session, event age, spread-to-ATR cost, calendar state, correlation-group role, and compact reason tags. Full explanatory text is available in the row tooltip.
-
-When no current candidate qualifies for display, the dashboard falls back to as many as five recent signals in this compact format:
+The terminal keeps only the first 63 characters of a chart label, so every row is composed to that budget. A detailed row carries the rank (with `*` for a correlation-group leader), symbol, scan timeframe, direction, rounded score, event age, a three-letter session code and the compact reason tags:
 
 ```text
-YYYY-MM-DD HH:MM:SS - SYMBOL  TF  DIR   NN%
+01*GBPCAD  M5  UP   89%  12s LON BRK+ IMP+ FLOW+ EXEC+ REG+
+02 EURUSD  M15 DOWN 71%  40s LON IMP+ FLOW? EXEC+ TICK_THIN
 ```
 
-The first line is reserved for activity status, for example:
+The tooltip holds the human-readable reason, the component scores, the spread cost in ATR, the calendar state, the full session name, the correlation group with its size, and the tags.
+
+The recent-signal list uses this compact format:
+
+```text
+YYYY-MM-DD HH:MM:SS - SYMBOL     TF  DIR   NN%
+```
+
+Its tooltip holds the reason and tags recorded at the entry's last update. The first line is reserved for activity status, for example:
 
 ```text
 FXNews - LIVE | 15:35:45
 ```
 
-No empty placeholders are displayed. Row 0 remains empty, row 1 contains activity status, row 2 is reserved for optional diagnostics, and signal rows begin at row 3.
+Row 0 remains empty, row 1 holds the activity status, rows 2 and 3 hold the optional diagnostics, and signal rows begin at row 4 (or at row 2 when the diagnostics panel is off). The status line uses the chart line color; signal rows are white. Labels use a fixed-width font. Text wider than the chart is fitted with `...`; full text is kept in the tooltip.
 
-The status line uses the current chart line color, and signal messages are white. Dashboard labels use a fixed-width font and signal rows are padded into stable columns for symbol, timeframe, direction, and score. Long chart rows are fitted to the available chart width with `...`; full row text is kept in the object tooltip.
+Detailed rows use `MinDisplayConfidence`, are ranked by score, group leadership, execution quality, freshness, and spread cost (ties on profile order), and are limited by `MaxDashboardRows`. The recent-signal list keeps at most ten entries at `RecentListMinScore` or higher, renders a new entry on the scan it appears, refreshes scores at most every ten seconds, sorts by displayed percentage, and holds one entry per `symbol + timeframe + direction`. See [Configuration](Configuration) for its retention rule.
 
-Current active rows use `MinDisplayConfidence`, are ranked by score, group leadership, execution quality, freshness, and spread cost, and are limited by `MaxDashboardRows`. `ShowOnlyGroupLeaders` can hide correlated members, and `ShowBlockedSignalsDebug` can expose blocked candidates for troubleshooting. The recent-signal list keeps at most ten entries at `75%` or higher, holds each row for at least 30 seconds from its timestamp, refreshes at most every 10 seconds, sorts by displayed percentage, and suppresses repeated `symbol + timeframe + direction` entries.
-
-The percentage is an alert-ranking score, not a guaranteed win probability and not an automatic entry instruction. Disk-based calibration and CSV logging are intentionally disabled.
+The percentage is an event-quality ranking, not a win probability and not an entry instruction. Disk-based calibration and CSV logging are intentionally disabled.
 
 ## Composite Score
 
-FXNews decomposes each directional candidate into explicit components:
+Each direction of each profile is decomposed into explicit components, and each component reports whether it was measured:
 
-- Execution quality: spread, median spread, spread z-score, quote age, tick gap, and spread cost versus ATR.
-- Breakout structure: range compression, distance past the boundary, candle close location, hold time outside the range, body quality, wick rejection, and snapback risk.
-- Impulse quality: robust 5/10/30 second speed z-scores, acceleration, scan-timeframe candle expansion, tick rate, tick-volume z-score, continuation, and exhaustion risk.
-- Currency flow: base and quote strength, directional edge, weighted basket agreement, and conflict penalty.
-- Regime context: session quality, M5/M15 alignment, and volatility regime.
-- Calendar context: optional built-in MT5 economic-calendar proximity and high-impact context when enabled.
-- Tick quality: CopyTicks sample count, freshness, and coverage when available.
+- Execution quality: absolute spread, spread cost versus ATR, quote age and tick gap, plus the spread-to-median ratio and the robust spread z once the spread ring holds five samples.
+- Breakout structure: range compression, distance past the buffered boundary, hold time outside the range, and, once the trigger bar has moved at least 5% of an ATR, its close location, body quality and rejection wick. Measured only when range and ATR data exist.
+- Impulse quality: robust speed z-scores over 5, 10 and 30 second windows, each against its own baseline of same-length window rates; ATR-normalised acceleration once 30 seconds of snapshots exist; scan-timeframe candle expansion; tick-volume deviation; tick-rate deviation when a tick rate was measured; continuation; and the exhaustion reading. Measured once at least one speed window has a baseline. The CopyTicks sample quality scales the impulse score only when it was measured.
+- Currency flow: base and quote strength with the pair's own move removed (leave-one-out), directional edge, weighted basket agreement over other symbols only, and the conflict reading. Available only when both currencies have peer samples.
+- Regime context: session quality, the last closed M5 and M15 bars' moves against their own ATR where available, and the volatility regime.
+- Calendar context: optional MT5 economic-calendar proximity and impact when enabled and read successfully.
 
-The raw component blend is mapped into a 0-100 score, then capped by hard practical rules. One strong feature cannot create an 80+ score by itself. Scores above 80 need good execution, real breakout or impulse quality, and no major context conflict. Scores above 90 require strong hold, strong flow, good regime context, and no serious uncertainty.
+The blend weights are breakout 0.22, impulse 0.22, execution 0.18, flow 0.16, regime 0.14 and calendar 0.08, normalised over the components that were measured. A component that could not be evaluated leaves the blend and its normaliser; nothing is imputed at a neutral constant, and no tag or wording asserts a component that was not evaluated. Inside each component the same rule applies to its terms. The blend is mapped into a 0-100 score and then capped.
 
-## Score Basis
+### Caps
 
-Every displayed percentage is a chart-only raw composite score. Before 1.4 each row and every push notification carried a literal `RAW` label to say so; the label was a constant with no data behind it and has been removed. The score has always been raw and still is — the wording now lives here rather than being repeated as a fixed token on every row.
+Caps only lower a score. In order:
 
-Historical validation and autotune reports can help judge whether higher score buckets are outperforming lower buckets for the current broker/feed. FXNews does not read calibration files and does not write score logs.
+| Cap | Level | Condition |
+| --- | --- | --- |
+| `no_calendar_cap` | 94 | calendar disabled or unavailable (every default install) |
+| `flow_disabled_cap` / `flow_absent_cap` | 84 | currency strength disabled / no basket reading |
+| `flow_conflict_cap` | 69 | measured basket conflict at or above 0.35 |
+| `execution_mediocre_cap` | 69 | execution below 0.68, cost above 70% of `MaxSpreadToAtrRatio`, or a measured spread ratio above the lesser of 1.30 and 65% of the median multiplier |
+| `weak_hold_cap` | 74 | breakout passed with hold below 0.35 |
+| `weak_body_cap` | 79 | breakout passed with a measured body below 0.35 |
+| `range_snapback_cap` | 64 | price re-entered the range within the last 30 seconds |
+| `mtf_reject_cap` | 69 | last closed M5 or M15 bar moved against the signal by at least `M5RejectAtr` / `M15RejectAtr` (when measured and `UseMultiTimeframeContextCaps`) |
+| `unsupported_impulse_cap` | 72 | impulse at or above 0.60 with measured negative tick-rate and tick-volume deviations |
+| `overextended_cap` | 75 | five-minute extension past `MaxExhaustionAtr` |
+| `expired_event_cap` | 0 | the event is older than its age limit (block reason `event_expired`) |
+| `late_event_cap` / `aging_event_cap` | 70 / 84 | event older than 180 / 60 seconds |
+| `calendar_uncertainty_cap` | 88 | measured calendar uncertainty at or above 0.35 |
+| `single_feature_cap` | 79 | above 80 with execution below 0.78 or no engine at or above 0.60 |
+| `elite_score_cap` | 89 | above 90 with execution below 0.88, a measured hold below 0.75, a measured flow below 0.70, regime below 0.65 or calendar uncertainty above 0.20 |
+| ceiling | 95 | always |
 
-## Component Availability
+Penalties act once: exhaustion, snapback and basket conflict are caps, not also subtractions inside the component blends. The score before the age caps is kept separately so a reversal is judged against it. The age limit is `SignalTTLSeconds` (none when `ExpireOldSignals` is off); a `CONFIRM_BAR_CLOSE` candidate is allowed at least one full scan-timeframe bar.
 
-A component that could not be evaluated is excluded from the score rather than imputed with
-a neutral value: its weight drops to zero and it leaves the normaliser, so the remaining
-components are re-weighted over what was actually measured. This applies to currency flow,
-basket agreement, tick rate, continuation and calendar context. Imputing a neutral constant
-instead would drag every score toward that constant, penalising strong candidates and
-flattering weak ones precisely when the least information is available.
+The same blend and cap ladder are one function, used unchanged by the historical modes.
 
-A component that could not be evaluated is also never reported as confirmation. Currency flow carries an explicit availability flag: when `UseCurrencyStrength` is disabled, when the pair's currencies are unknown, or when the basket has no samples for them, the row shows `FLOW?` and the tooltip reads "currency basket not evaluated". The `FLOW+` tag and the "currency basket confirms" wording appear only when a basket reading actually exists. The same rule applies to calendar context.
+## Blocks
 
-## Hard Gates
+A direction is blocked, and shows a reason instead of a score, when:
 
-Signals are blocked before scoring when execution quality is not tradable:
+- `stale_quote`: the quote is older than `MaxQuoteAgeSeconds`, the terminal is disconnected, or the tick gap exceeds `MaxTickGapSeconds` under strict gating;
+- `no_atr` / `no_range`: scan-timeframe, M5 or M15 history, ATR or range data is missing;
+- `rollover`: the server time is inside the rollover window with `IgnoreRolloverTime`;
+- `bad_spread`: spread above `MaxSpreadPips`, above the median multiplier (when a median exists), above `MaxSpreadToAtrRatio` or above `MaxSpreadZScore` (when a baseline exists) under strict gating;
+- `context_conflict`: a qualifying high-impact event is inside the pre-news block window, or the measured basket conflict is at or above 0.80 under strict gating;
+- `no_movement_data`: neither engine could measure yet (snapshot ring or range still filling);
+- `no_breakout_or_impulse`: both engines measured and neither passed;
+- `spread_only_breakout`: the excursion beyond the range is smaller than the spread;
+- `event_expired`: the event outlived its age limit.
 
-- stale or invalid quote;
-- missing M1/M5/M15 context data;
-- missing ATR or range data;
-- spread above `MaxSpreadPips`;
-- spread too high versus recent median spread;
-- excessive spread cost versus ATR when `UseStrictExecutionGate=true`;
-- excessive tick gap or spread z-score when strict gating is enabled;
-- rollover window when `IgnoreRolloverTime=true`.
+Blocked rows appear only with `ShowBlockedSignalsDebug`.
 
-Severe execution problems are blocks, not small confidence reductions. Mediocre-but-allowed execution caps the final score at 69.
+## Tags
 
-## Breakout And Impulse Engines
+`BRK+` and `IMP+` assert an engine that passed and reached 0.60. `FLOW+` needs a basket reading at or above 0.62; `FLOW?` means currency strength is enabled but the basket had no reading for the pair; `FLOW_OFF` means it is disabled. `EXEC+` is execution at or above 0.75, `REG+` regime at or above 0.62, `MTF-` a measured multi-timeframe alignment below 0.35, `NEWS!` a high-impact or just-released event, `SPREAD!` a wide spread, `STALE!` a stale quote or tick feed, `TICK_OK` / `TICK_THIN` the tick sample state, and `WATCH` no tag at all. The human-readable lead ("Clean directional breakout" / "News-like impulse") uses the same 0.60 level as the tags.
 
-The technical breakout engine scores whether price is cleanly escaping a recent scan-timeframe range. It rewards compressed but active ranges, meaningful distance beyond the boundary, a strong close, a useful candle body, and a hold outside the range.
+## Signal Lifecycle
 
-The impulse engine detects tradable repricing from chart behavior only. It rewards abnormal directional speed, acceleration, ATR expansion, tick-rate/tick-volume support, and continuation after the first push. Overextended moves and unsupported speed spikes are capped.
+A direction whose score meets `MinDisplayConfidence` becomes a candidate. `CONFIRM_LIVE_TICK` activates it at once; `CONFIRM_BAR_CLOSE` waits for the next scan-timeframe bar to open; `CONFIRM_HYBRID` activates on a hold at or above 0.35, on a score at or above `StrongAlertConfidence`, or after `MinHoldSecondsForHighScore`. A candidate that falls below the threshold, or whose age limit passes, fails and takes `FailedSignalCooldownSeconds`; a candidate abandoned for the other direction takes the same cooldown. The range box stays anchored on the bars before the candidate while it is live.
+
+An active signal is refreshed every scan. It ends with `ValidSignalCooldownSeconds` when it reaches `SignalTTLSeconds`, and after a five-second grace period when its score stays below `MinDisplayConfidence` or its context fails (spread above the limit, tick gap above 150% of the limit, price back inside the range by a quarter of the buffer). A signal that collapses within 30 seconds of confirming takes the failed cooldown instead. A reversal happens when the opposite direction scores at or above `StrongAlertConfidence` and beats the running direction's age-free score by 8 points; the running signal ends and the opposite direction enters the normal candidate path, so every confirmation mode applies its own rule.
 
 ## Currency And Context
 
-Currency flow is calculated from the configured symbol basket with inverse-volatility and spread-aware weighting, normalized by a per-symbol M1 ATR. Before 1.4 it used the ATR of whichever timeframe appeared first in `TimeframesToScan`, so a non-M1 first entry silently collapsed basket strength toward zero. UP means the base currency is strengthening against the quote currency. DOWN means the base currency is weakening against the quote currency.
+Currency flow is calculated from the configured symbol basket with inverse-volatility and spread-aware weighting, normalized by a per-symbol M1 ATR, over the last minute of snapshots. A symbol enters the basket once it has a full minute of snapshots and, when robust weighting is on, five spread samples. UP means the base currency is strengthening against the quote currency; DOWN means it is weakening. Each pair is judged against the basket without its own contribution, and basket agreement never counts the same symbol's other timeframes.
 
-M5 and M15 context are used even when higher timeframes are scanned. Strong short-term rejection caps the score. Missing basket confirmation can still allow signals, but it caps high confidence; active basket conflict caps or blocks depending on settings.
+M5 and M15 context read the last closed bar of each timeframe against that timeframe's ATR, so they are stable within a bar and change only at a bar open. They are used even when higher timeframes are scanned.
 
 ## Optional Calendar Context
 
 `UseEconomicCalendarContext=false` by default. When enabled, FXNews uses only the built-in MT5 economic calendar. It does not use external feeds, `WebRequest`, or DLLs.
 
-Calendar context can cap signals immediately before high-impact releases when configured and apply proximity/uncertainty caps when qualifying events are nearby. It does not derive economic surprises or a directional post-release interpretation from calendar values.
-
 Dashboard calendar tags:
 
-- `NEWS_PRE_BLOCK` — a qualifying high-impact event is inside the pre-news block window.
-- `NEWS_JUST_RELEASED` — a qualifying event was released within the lookback window.
-- `NEWS_HIGH_IMPACT_NEAR` — a qualifying high-impact event is nearby.
-- `NEWS_NONE` — the calendar was read and nothing qualifying is nearby.
-- `NEWS_UNAVAILABLE` — calendar context is enabled but the terminal returned no data.
-- `NEWS_OFF` — `UseEconomicCalendarContext` is disabled, so no calendar was consulted.
+- `NEWS_PRE_BLOCK`: a qualifying high-impact event is inside the pre-news block window.
+- `NEWS_JUST_RELEASED`: a qualifying event was released within the lookback window.
+- `NEWS_HIGH_IMPACT_NEAR`: a qualifying high-impact event is nearby.
+- `NEWS_NONE`: the calendar was read and nothing qualifying is nearby.
+- `NEWS_UNAVAILABLE`: calendar context is enabled but the terminal's calendar call failed.
+- `NEWS_OFF`: `UseEconomicCalendarContext` is disabled, so no calendar was consulted.
 
-`NEWS_OFF` is distinct from `NEWS_NONE` on purpose. Before 1.4 the disabled case reported `NEWS_NONE`, and because the calendar is disabled by default every signal's reason text asserted "no high-impact news nearby" without a calendar ever having been read.
+Events without an exact release time are ignored.
 
 ## Alert Grouping
 
-Correlated alerts are grouped by dominant currency flow, such as `USD-` for broad USD weakness. Rows show the group role and, where the group has more than one member, its size — for example `LEAD:USD-(4)`. FXNews dispatches at most the group leader, selected using execution quality, score, freshness, flow confirmation, and spread-to-ATR. `ShowOnlyGroupLeaders=true` additionally hides correlated member rows on the dashboard.
+When a signal activates it is bound to a correlation group named after the currency whose basket flow carries the move, such as `USD-` for broad USD weakness; a signal without a basket reading, or whose currencies do not support the move, forms its own group. The group is kept until the signal ends, so membership does not change with every scan. Each scan elects one leader per group by execution quality, score, freshness, flow and spread cost, and only the leader's alerts are dispatched. `ShowOnlyGroupLeaders=true` additionally hides member rows.
 
-## Historical Validation Mode
+## Historical Modes
 
-`FXNEWS_MODE_VALIDATION` is a built-in historical simulation. It pulls closed M1 bars from MT5's local history database for every configured symbol, samples evenly distributed scan-timeframe boundaries over the last `HistoricalLookbackDays`, simulates symbol/timeframe alert candidates, evaluates 5/15/30 minute forward target/stop and normalized R outcomes only across continuous M1 data, writes the detailed summary to the MT5 Journal, and shows only a completion message on the chart.
-
-This mode does not write CSV logs or report files. The report includes signal count, average score, profit-factor proxy, average R, target-first and stop-first rates, score edge, and bucket quality.
-
-Preferred score buckets are `60-64`, `65-69`, `70-74`, `75-79`, `80-84`, and `85+`.
-
-### Historical-model limitations
-
-Historical scoring is an M1-bar approximation, not an exact replay of the Live scanner. It uses reconstructed timeframe bars, historical spread values, tick volume, and local directional movement. It does not reproduce live tick-history quality, cross-symbol basket currency strength, economic-calendar state, quote age, tick gaps, or session-aware rolling baselines. Its bar-derived breakout, impulse, and execution rules also do not mirror every Live engine or strict-gate toggle. Use its results to compare score buckets and fixed parameter candidates, then confirm behavior through forward observation in a demo or non-production terminal.
-
-## Autotune Mode
-
-`FXNEWS_MODE_AUTOTUNE` runs the same M1-history simulation over the current historical parameter baseline and eight fixed candidates. The report shows the best candidate, the current baseline, and differences in 30-minute R, target-first rate, profit-factor proxy, and score edge.
-
-Autotune reports the best candidate only when its sample count reaches `AutotuneMinSignals` and its objective exceeds the current baseline. A candidate below that floor is not ranked, and if no candidate clears it the report states that no recommendation was produced and names the observed and required counts. It does not apply settings, learn continuously, fit an unrestricted model, or rewrite MT5 inputs. Validate the recommendation on an external holdout period before entering any settings manually.
+`FXNEWS_MODE_VALIDATION` and `FXNEWS_MODE_AUTOTUNE` score closed M1 history through the same composer, breakout structure, impulse blend and regime blend as the live scanner. Only the feature extraction differs, and everything bar data cannot provide is left unmeasured: no currency basket, no calendar, no tick rate, sample quality, quote age or tick gap. Historical scores therefore carry the same 84 and 94 caps a live instance without those readings gets. The speed windows are minute-scale and carry their own proxy threshold, never `MinImpulseZForSignal`. See [Validation and Autotune](Validation-and-Autotune).

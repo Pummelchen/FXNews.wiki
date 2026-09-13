@@ -21,6 +21,8 @@ Economic-calendar context uses MT5's built-in calendar APIs when enabled. Availa
 
 Validation, Autotune, and optional diagnostics write to the MT5 Journal. They do not create report or settings files.
 
+Selecting a configured symbol adds it to the terminal's Market Watch; FXNews never removes symbols from it.
+
 ## Review Triggers
 
 Require deliberate human review for changes that:

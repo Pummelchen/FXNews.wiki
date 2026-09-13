@@ -4,7 +4,7 @@ Open tasks and known bugs for FXNews. Numbers are stable task ids from the produ
 
 Status values: Open, Start, Progress, Test, Audit, Done, Deferred. A task is Done only after it compiled cleanly (`tools/build-macos.sh`), passed the census (`tools/census.py`), passed the headless self-test (`tools/selftest-macos.sh`) and was re-read against its original finding.
 
-**Progress: 112 of 120 done** (Done 112, Open 8).
+**Progress: 120 of 120 done** (Done 120).
 
 Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated.
 
@@ -177,13 +177,13 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 
 | # | Status | Task |
 | --- | --- | --- |
-| 111 | Open | Configuration.md: MinImpulseZForSignal 1.40, BaselineLookbackSamples 1800, OutcomeHorizonMinutes3 <= 240, engine-at-least-one rule, text length limits, equal-hour semantics, new inputs. |
-| 112 | Open | Signal-Logic.md: five -> ten, 94/95 ceilings, post-engine blocks, tick quality wording, updated scoring semantics. |
-| 113 | Open | Operations/Changelog/Testing: dwell semantics, refresh dependency, example rows, default-path test step, row layout. |
-| 114 | Open | Release-Checklist compile path contradiction; Known-Limitations 1.8 vs 1.4 rescale note; Development-Guide and Testing pages: census tool + harness. |
-| 115 | Open | README, CLAUDE.md: tooling, assertion count, workflow. |
-| 116 | Open | Changelog entry, version bump (source line 1, #property version, README, Home.md), deployment clone update. |
-| 117 | Open | Final full audit pass: census clean, shellcheck clean, build clean, self-test green, wiki tracker updated, push repo and wiki. |
+| 111 | Done | Configuration.md: MinImpulseZForSignal 1.40, BaselineLookbackSamples 1800, OutcomeHorizonMinutes3 <= 240, engine-at-least-one rule, text length limits, equal-hour semantics, new inputs. |
+| 112 | Done | Signal-Logic.md: five -> ten, 94/95 ceilings, post-engine blocks, tick quality wording, updated scoring semantics. |
+| 113 | Done | Operations/Changelog/Testing: dwell semantics, refresh dependency, example rows, default-path test step, row layout. |
+| 114 | Done | Release-Checklist compile path contradiction; Known-Limitations 1.8 vs 1.4 rescale note; Development-Guide and Testing pages: census tool + harness. |
+| 115 | Done | README, CLAUDE.md: tooling, assertion count, workflow. |
+| 116 | Done | Changelog entry, version bump (source line 1, #property version, README, Home.md), deployment clone update. |
+| 117 | Done | Final full audit pass: census clean, shellcheck clean, build clean, self-test green, wiki tracker updated, push repo and wiki. |
 
 ## M. Added during the audit
 
@@ -191,7 +191,7 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | --- | --- | --- |
 | 118 | Done | MT5 keeps only 63 characters of an OBJ_LABEL text (verified on build 6193 with a 120-character probe): DASHBOARD_MAX_TEXT_CHARS was 82 and the active rows, diagnostics line and report lines were silently cut on the chart. Rows re-composed to fit 63, diagnostics split over two rows, report lines wrapped onto extra labels. |
 | 119 | Done | Runtime finding from the harness VALIDATION run: on this broker 94% of M1 bars carry no spread column, so removing the old 1-pip imputation left the execution gate blocking nearly every boundary. The validator now takes the bar spread, else the window median of bars that carry one, else the symbol's current spread, and the report prints the source mix. |
-| 120 | Open | tools/selftest-macos.sh gained --validation and --autotune modes (short EURUSD,GBPUSD M5,H1 runs through the terminal); document in the wiki Testing page. |
+| 120 | Done | tools/selftest-macos.sh gained --validation and --autotune modes (short EURUSD,GBPUSD M5,H1 runs through the terminal); document in the wiki Testing page. |
 
 ## How to add an entry
 

@@ -1,26 +1,31 @@
 # Architecture
 
-FXNews is a single-file MetaTrader 5 custom indicator. The implementation lives in `FXNews.mq5` and runs in the chart window without indicator plots. It does not contain an application server, database, package manager, container, or separate service process.
+FXNews is a single-file MetaTrader 5 custom indicator. The implementation lives in `FXNews.mq5` and runs in the chart window without indicator plots. It does not contain an application server, database, package manager, container, or separate service process. The `tools/` folder holds the macOS build script, the dead-code census and the headless test harness; none of it ships with the indicator.
 
 ## Runtime Lifecycle
 
-`OnInit()` copies input values into effective runtime settings, validates them, parses the symbol and timeframe lists, builds symbol/timeframe profiles, initializes calendar and history buffers, selects broker symbols, and starts the timer. Initialization fails cleanly when required inputs or profiles are invalid.
+`OnInit()` resets every piece of run state (globals survive a re-initialisation that keeps the program instance), validates the inputs, warns about labels left by another instance, parses and resolves the symbol and timeframe lists, builds symbol/timeframe profiles, initializes calendar and history buffers, selects broker symbols, and starts the timer. In SELFTEST mode it skips symbols and buffers. Initialization fails cleanly when required inputs or profiles are invalid.
 
-`OnTimer()` is the operational entrypoint. In Live mode it calls `ScanAll()`. In Validation or Autotune mode it runs the historical workflow once. `OnCalculate()` intentionally returns `rates_total`; market scanning does not run on chart-calculation events.
+`OnTimer()` is the operational entrypoint. In Live mode it calls `ScanAll()`. In Validation or Autotune mode it runs the historical workflow once and then stays parked with the report. `OnCalculate()` intentionally returns `rates_total`; market scanning does not run on chart-calculation events. `OnChartEvent()` only notes a chart resize so the next scan re-fits the rows.
 
-`OnDeinit()` stops the timer and removes chart objects created by this indicator instance.
+`OnDeinit()` stops the timer, removes the chart objects created by this indicator instance and redraws the chart.
 
 ## Live Data Flow
 
 ```text
 MT5 timer
-  -> refresh quotes, rates, ATR, ranges, snapshots, spreads, and tick quality
-  -> calculate basket currency strength
-  -> score both directions for every symbol/timeframe profile
-  -> update signal lifecycle and cooldown state
-  -> group correlated alerts and select group leaders
-  -> send optional alerts
-  -> update status, diagnostics, and signal rows on the chart
+  -> per profile: quote (against the trade-server clock), snapshots, spread ring,
+     per-window speed baselines, tick quality (once per quote), rates, context
+     (once per symbol, shared by its timeframes), range box (anchored while an
+     event is live), outside timers
+  -> basket currency strength with per-symbol contributions
+  -> per profile: shared components (execution, calendar, session, basket
+     agreement, tick deviations) once, then breakout, impulse, flow, regime
+     and the composer for each direction
+  -> signal lifecycle: candidate, confirmation, active, expiry, reversal, cooldown
+  -> correlation groups (bound at activation) and leader election
+  -> alert dispatch (per-profile spacing, sliding minute window, per-scan cap, retries)
+  -> status, diagnostics, and signal rows on the chart within the 63-character label budget
 ```
 
 The work is bounded by the configured symbol/timeframe profile count and fixed in-memory history capacities. Scanning remains on the timer path so chart recalculation does not multiply the workload.
@@ -29,29 +34,29 @@ The work is bounded by the configured symbol/timeframe profile count and fixed i
 
 | Component | Main responsibilities | Important functions |
 | --- | --- | --- |
-| Startup and profiles | Validate settings, parse symbols/timeframes, resolve broker symbols, allocate state | `OnInit`, `ValidateInputs`, `ParseSymbols`, `ParseTimeframes`, `EnsureSymbolReady` |
-| Market data | Read quotes and rates, calculate ATR/ranges, maintain snapshots and spread baselines, assess tick quality | `UpdateMarketData`, `UpdateBasketAtr`, `UpdateSnapshotRateStats`, `UpdateSpreadStatistics`, `CopyRates`, `CopyTicks` |
-| Scoring | Combine execution, breakout, impulse, flow, regime, calendar, and practical caps | `BuildCompositeSignalScore`, evaluator functions |
-| Signal lifecycle | Track candidates, confirmation, active signals, expiry, failures, and cooldowns | `CalculateScoresAndUpdateState` and state helpers |
-| Correlation groups | Group common currency-flow events and choose a leader | `UpdateAlertGroups` and group helpers |
-| Dashboard | Render status, optional diagnostics, active rows, and recent-history fallback | `UpdateDashboard`, `CollectDashboardSignals`, `SetDashboardRow` |
-| Alerts | Dispatch opt-in sound and terminal push notifications after correlation grouping, subject to per-profile and global rate limits | `DispatchPendingAlerts`, `SendOptionalAlert` |
-| Historical modes | Simulate closed, continuous M1 history and report validation or advisory Autotune results | `RunHistoricalOperatingMode`, `RunHistoricalBacktest`, report builders |
-| Calendar context | Cache relevant events from MT5's built-in economic calendar | `RefreshCalendarCache` and calendar helpers |
+| Startup and profiles | Validate settings, parse and resolve symbols/timeframes, allocate state, reset run state | `OnInit`, `ResetRuntimeState`, `ValidateInputs`, `ParseSymbols`, `ResolveRequestedSymbol`, `ParseTimeframes`, `EnsureSymbolReady` |
+| Market data | Read quotes and rates, calculate ATR/ranges, maintain snapshots, spread and speed baselines, assess tick quality | `UpdateMarketData`, `UpdateRatesData`, `BuildRangeBox`, `UpdateSnapshotRateStats`, `UpdateSpreadStatistics`, `UpdateTickQuality` |
+| Basket | Currency strength with leave-one-out contributions and basket agreement | `CalculateCurrencyStrength`, `CalculateBasketAgreement` |
+| Scoring | Evaluate the components with explicit availability, then blend and cap them | `EvaluateSharedComponents`, `BuildCompositeSignalScore`, the `Evaluate*` functions, `ComposeSignalScore` |
+| Shared pure scoring | The composer, breakout structure, impulse blend, regime blend and execution blend used by both the live scanner and the historical modes | `ComposeSignalScore`, `ComputeBreakoutStructure`, `BlendImpulseScore`, `ComposeRegimeScore`, `BlendExecutionScore` |
+| Signal lifecycle | Candidates, confirmation, active signals, expiry, reversals, cooldowns | `UpdateSignalState`, `StartCandidate`, `ActivateSignal`, `EndActiveSignal`, `EventAgeLimitSeconds` |
+| Correlation groups | Bind a group at activation and elect a leader per scan | `UpdateAlertGroups`, `DominantCurrencyFlow` |
+| Alerts | Dispatch opt-in sound and push notifications with spacing, limits and bounded retries | `DispatchPendingAlerts`, `SendOptionalAlert`, `AlertRateLimitAllows` |
+| Dashboard | Render status, diagnostics, detailed rows and the recent-signal list inside the label budget | `UpdateDashboard`, `FormatDashboardSignalText`, `FormatSignalHistoryText`, `WrapLabelText`, `SetDashboardRow` |
+| Recent-signal list | Record the best events and evict with a minimum dwell | `PushSignalHistory`, `UpdateSignalHistory`, `RefreshVisibleSignalHistory` |
+| Historical modes | Aggregate M1 history by time, extract boundary features once for every candidate, score through the shared composer, evaluate spread-paying outcomes, report | `RunHistoricalBacktestSet`, `ProcessHistoricalProfile`, `BuildHistoricalBoundaryFeatures`, `ScoreHistoricalBoundary`, `EvaluateHistoricalOutcome`, the report builders |
+| Calendar context | Cache relevant events from MT5's built-in economic calendar | `RefreshCalendarCache`, `EvaluateCalendarContext` |
+| Self-test | 117 assertions over the pure helpers, the composer, the historical engine and the recent-signal list | `RunSelfTest` and the `SelfTest*` groups |
 
 ## State and Output
 
-Per-scan statistics that do not vary by direction or lookback — snapshot rate median/MAD, spread median and robust z, the per-symbol M1 ATR used by the basket, and the interned symbol key with its first-profile-per-symbol flag — are computed once per profile per scan and cached on the profile. The identity cache is rebuilt only when a broker symbol is substituted.
+Each symbol/timeframe combination is a `SymbolProfile`. Profiles hold current market data with availability flags, per-scan caches (spread statistics, per-window speed baselines, tick quality stamped by quote time, the breakout buffer), component scores for both directions, signal state, cooldowns, the bound correlation group, and dashboard metadata. Snapshot, spread, session-baseline, calendar, and recent-signal data remain in memory for the current indicator session. Rates and ticks are copied into module-level buffers.
 
-Each symbol/timeframe combination is represented by a `SymbolProfile`. Profiles hold current market data, component scores, signal state, cooldowns, baseline references, and dashboard metadata. Snapshot, spread, session-baseline, calendar, and recent-signal data remain in memory for the current indicator session.
-
-Output is limited to chart label objects, optional sound alerts, optional MT5 push notifications, and Journal lines for diagnostics or historical reports. Each attachment uses a distinct object namespace, and `InstanceId` can provide a stable namespace. Autotune changes no runtime setting; it reports an advisory recommendation to the Journal.
+Output is limited to chart label objects, optional sound alerts, optional MT5 push notifications, and Journal lines for diagnostics or historical reports. Each attachment uses a distinct object namespace, and `InstanceId` can provide a stable one. Autotune changes no runtime setting; it reports an advisory recommendation.
 
 ## Historical Model Boundary
 
-Validation and Autotune use a separate bar-based scorer in `BuildHistoricalSignalScore()`. It reconstructs timeframe bars from M1 history and approximates breakout, impulse, execution, local directional flow, regime, and outcome behavior. It does not replay the full Live pipeline: historical scoring does not reproduce live `CopyTicks` quality, cross-symbol basket currency strength, economic-calendar context, quote age, tick gaps, or session-aware rolling baselines. It also evaluates its bar-derived breakout and impulse candidates through a dedicated historical execution model instead of reproducing every Live engine and strict-gate toggle exactly.
-
-Historical reports are therefore robustness and parameter-comparison tools, not exact replays of Live signals. Differences between historical and Live output are expected and must be evaluated with manual forward observation.
+The historical modes replay closed M1 history through the same composer as the live scanner. They cannot measure the currency basket, the calendar or any tick-level quantity, so those components are unavailable and their caps apply; the speed windows are minute-scale proxies with their own threshold. Differences between historical and Live output are expected and must be evaluated with manual forward observation. See [Validation and Autotune](Validation-and-Autotune).
 
 ## External Dependencies
 
