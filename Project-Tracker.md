@@ -4,7 +4,7 @@ Open tasks and known bugs for FXNews. Numbers are stable task ids from the produ
 
 Status values: Open, Start, Progress, Test, Audit, Done, Deferred. A task is Done only after it compiled cleanly (`tools/build-macos.sh`), passed the census (`tools/census.py`), passed the headless self-test (`tools/selftest-macos.sh`) and was re-read against its original finding.
 
-**Progress: 45 of 117 done** (Done 45, Open 71, Progress 1).
+**Progress: 91 of 118 done** (Done 91, Open 27).
 
 Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated.
 
@@ -34,8 +34,8 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | 15 | Done | 4286 currency-flow directional_edge includes the pair's own move (self-confirmation); leave-one-out strength per pair. |
 | 16 | Done | 4639 CalculateBasketAgreement counts same-symbol sibling profiles as peers; exclude same symbol. |
 | 17 | Done | 3145/6195 dead-feed detection: quote age from TimeCurrent (frozen when no ticks) and tick gap reset to 0 on scans without a new tick; use TimeTradeServer + TERMINAL_CONNECTED and retain the last inter-arrival gap. |
-| 18 | Open | 5725/5836/5872 recent-signal list: force a visible refresh when an entry is inserted (row can be dropped before rendering), define persistence semantics (no removal/re-insert flicker; dwell protects only from eviction), stable newest-first invariant. |
-| 19 | Open | 180/5775 list threshold 75 hard-coded vs MinDisplayConfidence/StrongAlertConfidence; new input RecentListMinScore (default 75) validated >= MinDisplayConfidence; documented. |
+| 18 | Done | 5725/5836/5872 recent-signal list: force a visible refresh when an entry is inserted (row can be dropped before rendering), define persistence semantics (no removal/re-insert flicker; dwell protects only from eviction), stable newest-first invariant. |
+| 19 | Done | 180/5775 list threshold 75 hard-coded vs MinDisplayConfidence/StrongAlertConfidence; new input RecentListMinScore (default 75) validated >= MinDisplayConfidence; documented. |
 | 20 | Done | 4006/4072 execution: median_spread fallback = spread (ratio 1.0, gates inert), spread_z=0 and tick_gap=0 when unmeasured -> availability flags, exclude from blend and gates. |
 
 ## C. Exclude-don't-impute compliance (medium)
@@ -78,48 +78,48 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | 44 | Done | 5116 candidate direction switch applies no failed cooldown to the abandoned direction. |
 | 45 | Done | 5077/5212 every ACTIVE termination gets ValidSignalCooldownSeconds; use failed cooldown for early collapse / context failure. |
 | 46 | Done | 5084/5096 SignalExpiredByContext evaluated twice; PickBestDirection computed when ignored. |
-| 47 | Open | 5191/5315 failed SendOptionalAlert retried every scan for strong signals, dropped for normal ones; backoff via last_alert_sent_time, count attempt. |
-| 48 | Open | 214/5296 MAX_ALERTS_PER_MINUTE 12 > terminal limit (10/min, 2/s); sliding window; cap per scan. |
-| 49 | Open | 5189/5315 pending_alert_score stale on delayed release; pending_strong_upgrade not downgraded when score drops. |
-| 50 | Open | 5252 PlaySound return ignored. |
-| 51 | Open | 4954/5033 group membership flaps per scan -> leader gating unstable; bind group id at activation with hysteresis; DominantCurrencyFlow picks larger absolute component (wrong sign semantics), fallback when flow unavailable; drop redundant dominant_currency_flow field. |
-| 52 | Open | 4954 CanDispatchAlert unreachable check; 5301 unreachable "ended before alert" branch; 5178 constant local; 4766 alias with stale comment. |
+| 47 | Done | 5191/5315 failed SendOptionalAlert retried every scan for strong signals, dropped for normal ones; backoff via last_alert_sent_time, count attempt. |
+| 48 | Done | 214/5296 MAX_ALERTS_PER_MINUTE 12 > terminal limit (10/min, 2/s); sliding window; cap per scan. |
+| 49 | Done | 5189/5315 pending_alert_score stale on delayed release; pending_strong_upgrade not downgraded when score drops. |
+| 50 | Done | 5252 PlaySound return ignored. |
+| 51 | Done | 4954/5033 group membership flaps per scan -> leader gating unstable; bind group id at activation with hysteresis; DominantCurrencyFlow picks larger absolute component (wrong sign semantics), fallback when flow unavailable; drop redundant dominant_currency_flow field. |
+| 52 | Done | 4954 CanDispatchAlert unreachable check; 5301 unreachable "ended before alert" branch; 5178 constant local; 4766 alias with stale comment. |
 
 ## F. Startup, parsing, symbols, validation
 
 | # | Status | Task |
 | --- | --- | --- |
-| 53 | Open | 725 TimeframesToScan length cap 64 rejects the PERIOD_ form the parser supports. |
-| 54 | Open | 775 MinHoldSecondsForHighScore=0 degrades HYBRID to LIVE_TICK; require >= 1. |
-| 55 | Open | 830 rollover start==end silently disables the window; reject or document explicitly. |
-| 56 | Open | 823 calendar validation message wrong for the lookahead/cap cases. |
-| 57 | Open | 2609 unknown timeframe token silently skipped while a long symbol aborts; make it INIT_PARAMETERS_INCORRECT and list supported tokens. |
-| 58 | Open | 2607 literal 9 -> MAX_SCAN_TIMEFRAMES; 183 SESSION_COUNT tied to the enum. |
-| 59 | Open | 2920 bare + suffixed symbol both listed: the alias claims the name first and the verbatim one fails forever; dedupe by resolved broker name at parse time. |
-| 60 | Open | 2955/2857 identity cache refreshed one scan late after a mid-scan fallback resolution; refresh immediately. |
-| 61 | Open | 668/1424 historical modes never retry symbols that failed at init; retry and print statuses before the run. |
-| 62 | Open | 2921 retry timer on TimeCurrent (frozen offline) -> TimeLocal; 2923 re-select after Market Watch removal; cache resolution per requested name (avoid rescanning SymbolsTotal x9 every 60 s); 2961 digits<0. |
-| 63 | Open | 2728/6624 non-FX symbols accepted although base_index<0 (pips=points, permanent BLOCK_BAD_SPREAD); reject with status "not an FX pair". |
-| 64 | Open | 652/2499/2549 ParseSymbols error messages (silent zero returns, dead MAX_PROFILES branch, duplicated cap check). |
-| 65 | Open | 660 SELFTEST mode still parses symbols, selects them and allocates buffers; skip. |
-| 66 | Open | 147-156 g_* mirrors are pure indirection validated inconsistently; drop mirrors (read inputs) except g_runtime_operating_mode; rename g_range_lookback. |
-| 67 | Open | 3090 ClearProfileHistory does not clear session baselines / derived stats; complete it. |
-| 68 | Open | 685 OnDeinit: ChartRedraw after cleanup; 649/6586 object prefix: warn on leftover objects at init, GetTickCount cast. |
+| 53 | Done | 725 TimeframesToScan length cap 64 rejects the PERIOD_ form the parser supports. |
+| 54 | Done | 775 MinHoldSecondsForHighScore=0 degrades HYBRID to LIVE_TICK; require >= 1. |
+| 55 | Done | 830 rollover start==end silently disables the window; reject or document explicitly. |
+| 56 | Done | 823 calendar validation message wrong for the lookahead/cap cases. |
+| 57 | Done | 2609 unknown timeframe token silently skipped while a long symbol aborts; make it INIT_PARAMETERS_INCORRECT and list supported tokens. |
+| 58 | Done | 2607 literal 9 -> MAX_SCAN_TIMEFRAMES; 183 SESSION_COUNT tied to the enum. |
+| 59 | Done | 2920 bare + suffixed symbol both listed: the alias claims the name first and the verbatim one fails forever; dedupe by resolved broker name at parse time. |
+| 60 | Done | 2955/2857 identity cache refreshed one scan late after a mid-scan fallback resolution; refresh immediately. |
+| 61 | Done | 668/1424 historical modes never retry symbols that failed at init; retry and print statuses before the run. |
+| 62 | Done | 2921 retry timer on TimeCurrent (frozen offline) -> TimeLocal; 2923 re-select after Market Watch removal; cache resolution per requested name (avoid rescanning SymbolsTotal x9 every 60 s); 2961 digits<0. |
+| 63 | Done | 2728/6624 non-FX symbols accepted although base_index<0 (pips=points, permanent BLOCK_BAD_SPREAD); reject with status "not an FX pair". |
+| 64 | Done | 652/2499/2549 ParseSymbols error messages (silent zero returns, dead MAX_PROFILES branch, duplicated cap check). |
+| 65 | Done | 660 SELFTEST mode still parses symbols, selects them and allocates buffers; skip. |
+| 66 | Done | 147-156 g_* mirrors are pure indirection validated inconsistently; drop mirrors (read inputs) except g_runtime_operating_mode; rename g_range_lookback. |
+| 67 | Done | 3090 ClearProfileHistory does not clear session baselines / derived stats; complete it. |
+| 68 | Done | 685 OnDeinit: ChartRedraw after cleanup; 649/6586 object prefix: warn on leftover objects at init, GetTickCount cast. |
 
 ## G. Dashboard
 
 | # | Status | Task |
 | --- | --- | --- |
-| 69 | Open | 5455/5466/5359 DiagnosticsText computed up to 3x per scan with 40 ObjectFind each; once per scan; track object count. |
-| 70 | Open | 5975 static object properties rewritten every update, ObjectFind twice per row, colour set twice; set on create only; check ObjectSet returns. |
-| 71 | Open | 5686/5714 compact tags always truncated and absent from tooltip; add tags to tooltip; document label length assumption. |
-| 72 | Open | 5684/5701 session column constant "-" when disabled; build conditionally; 5361/5714 disk_io constant slots removed; scan_avg -> scan_ewma. |
-| 73 | Open | 5436 history row tooltip = row text; store reason/tags in SignalHistoryEntry. |
-| 74 | Open | 6083 PadRight(symbol,7) vs 10. |
-| 75 | Open | 5466 magic row 2 -> DIAGNOSTICS_ROW_INDEX; ObjectDelete of row 0 / diagnostics row every scan -> once. |
-| 76 | Open | 5591 selection sort unstable -> tie-break on profile_index; 5420/5434/5473/5970 dead checks. |
-| 77 | Open | 6029 text width heuristic -> TextGetSize measurement; dead limit<=3 branch. |
-| 78 | Open | no OnChartEvent -> handle CHARTEVENT_CHART_CHANGE to refit rows. |
+| 69 | Done | 5455/5466/5359 DiagnosticsText computed up to 3x per scan with 40 ObjectFind each; once per scan; track object count. |
+| 70 | Done | 5975 static object properties rewritten every update, ObjectFind twice per row, colour set twice; set on create only; check ObjectSet returns. |
+| 71 | Done | 5686/5714 compact tags always truncated and absent from tooltip; add tags to tooltip; document label length assumption. |
+| 72 | Done | 5684/5701 session column constant "-" when disabled; build conditionally; 5361/5714 disk_io constant slots removed; scan_avg -> scan_ewma. |
+| 73 | Done | 5436 history row tooltip = row text; store reason/tags in SignalHistoryEntry. |
+| 74 | Done | 6083 PadRight(symbol,7) vs 10. |
+| 75 | Done | 5466 magic row 2 -> DIAGNOSTICS_ROW_INDEX; ObjectDelete of row 0 / diagnostics row every scan -> once. |
+| 76 | Done | 5591 selection sort unstable -> tie-break on profile_index; 5420/5434/5473/5970 dead checks. |
+| 77 | Done | 6029 text width heuristic -> TextGetSize measurement; dead limit<=3 branch. |
+| 78 | Done | no OnChartEvent -> handle CHARTEVENT_CHART_CHANGE to refit rows. |
 | 79 | Done | 2232/2478/1168 historical report never drawn on chart (ready line clears the buffer); draw the report, keep the ready line; 2461 report buffer cap truncates the Journal -> bound only the dashboard loop; 2491 header row consistency. |
 | 80 | Done | 1151/2427 "running" header never painted; Journal line before the run; abort flag on IsStopped. |
 
@@ -129,12 +129,12 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | --- | --- | --- |
 | 81 | Open | 3825-4291 direction-independent evaluation (execution, calendar, session, tick z, basket agreement) done twice per profile; evaluate once per profile per scan. |
 | 82 | Open | 3971/4499 reason/tag strings built for every profile every scan; build lazily for displayed/debug rows. |
-| 83 | Open | 6232 CopyTicks per symbol per scan even when quote_time_msc unchanged; cache keyed on quote_time_msc; sibling reuse must also check a scan stamp (3358/6296). |
-| 84 | Open | 3260/3342 two M1 CopyRates per symbol per scan; copy once, derive both. |
-| 85 | Open | 3155 spread/snapshot statistics recomputed when no new sample; guard on new_quote_sample; per-call dynamic arrays -> scratch buffers. |
-| 86 | Open | 4118/4689 BreakoutBufferPrice computed 3x per direction. |
-| 87 | Progress | (unreachable branch removed) 3321 basket participation only via first profile even if invalid -> first valid profile. |
-| 88 | Open | 3555 has_trigger false zeroes outside timers but not reentered_since_*; 3396 stale range fields on failure branch. |
+| 83 | Done | 6232 CopyTicks per symbol per scan even when quote_time_msc unchanged; cache keyed on quote_time_msc; sibling reuse must also check a scan stamp (3358/6296). |
+| 84 | Done | 3260/3342 two M1 CopyRates per symbol per scan; copy once, derive both. |
+| 85 | Done | 3155 spread/snapshot statistics recomputed when no new sample; guard on new_quote_sample; per-call dynamic arrays -> scratch buffers. |
+| 86 | Done | 4118/4689 BreakoutBufferPrice computed 3x per direction. |
+| 87 | Done | (unreachable branch removed; basket participation follows the symbol leader, which is the first valid-or-not profile: an invalid leader means the symbol has no fresh data at all) 3321 basket participation only via first profile even if invalid -> first valid profile. |
+| 88 | Done | 3555 has_trigger false zeroes outside timers but not reentered_since_*; 3396 stale range fields on failure branch. |
 
 ## I. Historical validation and Autotune fidelity
 
@@ -157,11 +157,11 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 
 | # | Status | Task |
 | --- | --- | --- |
-| 101 | Open | Unused parameters: UpdateBasketAtr(trigger_rates, copied_trigger), BuildHumanReadableReason(profile), SignalExpiredByContext(now), AddBlockedDebugSignal(now), DashboardSortScore(direction). |
-| 102 | Open | Write-only fields: movement_15m_pips, CalendarContext.importance_score/proximity_minutes/relevant_event_nearby, flow.pass, impulse.valid_ticks_used, CompositeSignalScore.direction, dominant_currency_flow. |
-| 103 | Open | 3728/3823 double ResetCompositeSignalScore; 3895/3897 redundant assignments; 4282 duplicate assignment; 4565 unreachable tag terms; 4665 unreachable branch; 2869/5346 redundant reset. |
-| 104 | Open | SelfTestXxx int returns discarded -> void; 6704 MedianAbsDeviation wrapper over scratch; 6693 MedianOfArray size contract. |
-| 105 | Open | SymbolListContains allocations; IntAbs/IntMin/Max3 review (keep if clearer). |
+| 101 | Done | Unused parameters: UpdateBasketAtr(trigger_rates, copied_trigger), BuildHumanReadableReason(profile), SignalExpiredByContext(now), AddBlockedDebugSignal(now), DashboardSortScore(direction). |
+| 102 | Done | Write-only fields: movement_15m_pips, CalendarContext.importance_score/proximity_minutes/relevant_event_nearby, flow.pass, impulse.valid_ticks_used, CompositeSignalScore.direction, dominant_currency_flow. |
+| 103 | Done | 3728/3823 double ResetCompositeSignalScore; 3895/3897 redundant assignments; 4282 duplicate assignment; 4565 unreachable tag terms; 4665 unreachable branch; 2869/5346 redundant reset. |
+| 104 | Done | SelfTestXxx int returns discarded -> void; 6704 MedianAbsDeviation wrapper over scratch; 6693 MedianOfArray size contract. |
+| 105 | Done | SymbolListContains allocations; IntAbs/IntMin/Max3 review (keep if clearer). |
 
 ## K. Self-test extension
 
@@ -184,6 +184,12 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | 115 | Open | README, CLAUDE.md: tooling, assertion count, workflow. |
 | 116 | Open | Changelog entry, version bump (source line 1, #property version, README, Home.md), deployment clone update. |
 | 117 | Open | Final full audit pass: census clean, shellcheck clean, build clean, self-test green, wiki tracker updated, push repo and wiki. |
+
+## M. Added during the audit
+
+| # | Status | Task |
+| --- | --- | --- |
+| 118 | Done | MT5 keeps only 63 characters of an OBJ_LABEL text (verified on build 6193 with a 120-character probe): DASHBOARD_MAX_TEXT_CHARS was 82 and the active rows, diagnostics line and report lines were silently cut on the chart. Rows re-composed to fit 63, diagnostics split over two rows, report lines wrapped onto extra labels. |
 
 ## How to add an entry
 
