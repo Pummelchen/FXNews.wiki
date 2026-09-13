@@ -4,7 +4,7 @@ Open tasks and known bugs for FXNews. Numbers are stable task ids from the produ
 
 Status values: Open, Start, Progress, Test, Audit, Done, Deferred. A task is Done only after it compiled cleanly (`tools/build-macos.sh`), passed the census (`tools/census.py`), passed the headless self-test (`tools/selftest-macos.sh`) and was re-read against its original finding.
 
-**Progress: 91 of 118 done** (Done 91, Open 27).
+**Progress: 105 of 120 done** (Done 105, Open 15).
 
 Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated.
 
@@ -50,7 +50,7 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | 26 | Done | 4126/3919 candle metrics with candle_range ~ 0 (fresh bar) -> weak_body_cap on every new bar; treat as unmeasured below 0.05 ATR. |
 | 27 | Done | 4267/4282/4351/4632 neutral sentinels 0.50 / 0.65 stored for unavailable basket/calendar; store 0.0. |
 | 28 | Done | 4009 SafeDiv(spread, median, 1.0) neutral fallback; explicit guard. |
-| 29 | Open | 1862 historical spread==0 imputed as 1.0 pip; count and skip. |
+| 29 | Done | 1862 historical spread==0 imputed as 1.0 pip; count and skip. |
 
 ## D. Scoring logic (medium/low)
 
@@ -140,18 +140,18 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 
 | # | Status | Task |
 | --- | --- | --- |
-| 89 | Open | Factor the live composite blend + cap ladder into a pure function over component scores used by both live and historical paths. |
-| 90 | Open | 1619/1676 historical impulse z and acceleration are per-minute quantities fed into per-second ramps; either compute comparable features or label as proxies with their own thresholds (not MinImpulseZForSignal). |
-| 91 | Open | 1523/2003 outcomes ignore spread cost; deduct the bar spread once per outcome. |
-| 92 | Open | 1498/1516 stride caps evaluated boundaries, not signals; cap accepted signals; print effective coverage. |
-| 93 | Open | 1788/1817/1848/2027 strict minute-continuity rejects gapped windows (H4+ never scored, session bias); aggregate by time, tolerate missing minutes, count rejected boundaries; 1814 ATR previous-close continuity. |
-| 94 | Open | 2027/1543 unevaluable outcomes counted as R=0; evaluable flag and unevaluated counter. |
-| 95 | Open | 1694/1703/1667/1702 exhaustion, m5/m15 context, hold and flow proxies diverge from live inputs; align where possible, label honestly otherwise. |
-| 96 | Open | 1257/1341 candidates vary target/stop so R is not comparable; rank on a common outcome definition, report candidate geometry separately. |
-| 97 | Open | 2148/2170 profiles_tested counts zero-scored profiles; 2280 "Recommended effective settings" restricted to equivalent parameters; proxies listed separately. |
-| 98 | Open | 1457/2189 report prints input lookback not achieved span; warn when short; 1392 aborted runs print "ABORTED". |
-| 99 | Open | 1560 BuildHistoricalSignalScore local index guard; 1571 current_volume unused; 1190 candidate 0 branch unreachable; 1465 ReverseRates unreachable; 2039 redundant guard; 1711 session at close time; 2108 bucket label for min_confidence < 60. |
-| 100 | Open | 1511/2412 boundary detection via TimeToStruct per bar per candidate; integer arithmetic; hoist boundary list; cache direction-invariant features across directions and candidates; scratch buffers instead of per-call allocation (1877/1892/1917); rolling median spread. |
+| 89 | Done | Factor the live composite blend + cap ladder into a pure function over component scores used by both live and historical paths. |
+| 90 | Done | 1619/1676 historical impulse z and acceleration are per-minute quantities fed into per-second ramps; either compute comparable features or label as proxies with their own thresholds (not MinImpulseZForSignal). |
+| 91 | Done | 1523/2003 outcomes ignore spread cost; deduct the bar spread once per outcome. |
+| 92 | Done | 1498/1516 stride caps evaluated boundaries, not signals; cap accepted signals; print effective coverage. |
+| 93 | Done | 1788/1817/1848/2027 strict minute-continuity rejects gapped windows (H4+ never scored, session bias); aggregate by time, tolerate missing minutes, count rejected boundaries; 1814 ATR previous-close continuity. |
+| 94 | Done | 2027/1543 unevaluable outcomes counted as R=0; evaluable flag and unevaluated counter. |
+| 95 | Done | 1694/1703/1667/1702 exhaustion, m5/m15 context, hold and flow proxies diverge from live inputs; align where possible, label honestly otherwise. |
+| 96 | Done | 1257/1341 candidates vary target/stop so R is not comparable; rank on a common outcome definition, report candidate geometry separately. |
+| 97 | Done | 2148/2170 profiles_tested counts zero-scored profiles; 2280 "Recommended effective settings" restricted to equivalent parameters; proxies listed separately. |
+| 98 | Done | 1457/2189 report prints input lookback not achieved span; warn when short; 1392 aborted runs print "ABORTED". |
+| 99 | Done | 1560 BuildHistoricalSignalScore local index guard; 1571 current_volume unused; 1190 candidate 0 branch unreachable; 1465 ReverseRates unreachable; 2039 redundant guard; 1711 session at close time; 2108 bucket label for min_confidence < 60. |
+| 100 | Done | 1511/2412 boundary detection via TimeToStruct per bar per candidate; integer arithmetic; hoist boundary list; cache direction-invariant features across directions and candidates; scratch buffers instead of per-call allocation (1877/1892/1917); rolling median spread. |
 
 ## J. Dead code and cleanup
 
@@ -190,6 +190,8 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 | # | Status | Task |
 | --- | --- | --- |
 | 118 | Done | MT5 keeps only 63 characters of an OBJ_LABEL text (verified on build 6193 with a 120-character probe): DASHBOARD_MAX_TEXT_CHARS was 82 and the active rows, diagnostics line and report lines were silently cut on the chart. Rows re-composed to fit 63, diagnostics split over two rows, report lines wrapped onto extra labels. |
+| 119 | Done | Runtime finding from the harness VALIDATION run: on this broker 94% of M1 bars carry no spread column, so removing the old 1-pip imputation left the execution gate blocking nearly every boundary. The validator now takes the bar spread, else the window median of bars that carry one, else the symbol's current spread, and the report prints the source mix. |
+| 120 | Open | tools/selftest-macos.sh gained --validation and --autotune modes (short EURUSD,GBPUSD M5,H1 runs through the terminal); document in the wiki Testing page. |
 
 ## How to add an entry
 
