@@ -34,9 +34,34 @@ with reversed edges, `RobustZ` returning zero on zero dispersion, and `median(-x
 It does **not** cover stateful behaviour. The signal lifecycle, correlation grouping, alert
 dispatch and the dashboard still need the manual scenarios below.
 
+### Headless run on macOS
+
+```bash
+./tools/selftest-macos.sh
+```
+
+The script compiles the indicator and the harness script `tools/mql5/FXNewsSelfTest.mq5`,
+installs the build under `MQL5/Indicators/FXNews-selftest/` (never the live `FXNews/`
+folder), starts the terminal with a one-shot startup configuration that runs the harness
+on an EURUSD M5 chart, waits for the verdict label, reads the Experts journal and exits 0
+only on `SELFTEST PASSED` with zero failed assertions. The harness files are removed again
+on exit. The terminal must not be running when it starts, and it takes about 20 seconds.
+
 ## Dead-Code Census
 
-The compiler cannot do this, so it is a required manual step after any `FXNews.mq5` change. A clean build says nothing about whether a value is ever consumed.
+The compiler cannot do this, so it is a required step after any `FXNews.mq5` change. A clean build says nothing about whether a value is ever consumed.
+
+```bash
+tools/census.py
+```
+
+`tools/census.py` (Python 3.14) runs the five checks below deterministically and exits
+non-zero on any open finding: uncalled functions, unreferenced inputs / `#define`s /
+globals / enum members, struct fields written but never read, locals assigned and never
+read, parameters never used, placeholder tokens in string literals and string literals
+passed into `StringFormat` slots. Deliberate exceptions go into `tools/census-allow.txt`,
+one identifier per line, and are reported as allowed. The manual description is kept
+here so the checks can be reproduced without the tool.
 
 1. **Uncalled functions.** Every declared function should have at least one call site. Only `OnInit`, `OnDeinit`, `OnTimer`, and `OnCalculate` are legitimately uncalled.
 2. **Unused inputs, `#define`s, and globals.** Each should have at least one reference beyond its declaration.

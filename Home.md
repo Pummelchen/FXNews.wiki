@@ -30,6 +30,7 @@ The current source version is **2.3** (`#property version "2.300"`). See [Change
 - [Release Checklist](Release-Checklist)
 - [Known Limitations](Known-Limitations)
 - [Changelog](Changelog)
+- [Project Tracker](Project-Tracker) - open tasks and known bugs
 
 ## Project Structure
 

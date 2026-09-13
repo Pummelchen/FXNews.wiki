@@ -6,11 +6,13 @@ FXNews intentionally keeps its implementation in `FXNews.mq5`. Prefer focused fu
 
 1. Edit `FXNews.mq5` or the relevant wiki page.
 2. Compile. On macOS run `./tools/build-macos.sh`; elsewhere compile `FXNews.mq5` in MetaEditor.
-3. Attach the indicator to a chart in a demo or other non-production terminal.
-4. Run the focused checks described in [Testing and Validation](Testing-and-Validation).
-5. Keep generated MetaTrader artifacts out of Git.
+3. Run `tools/census.py` (dead-code and placeholder census) and, on macOS,
+   `./tools/selftest-macos.sh` (headless self-test); both must exit 0.
+4. Attach the indicator to a chart in a demo or other non-production terminal.
+5. Run the focused checks described in [Testing and Validation](Testing-and-Validation).
+6. Keep generated MetaTrader artifacts out of Git.
 
-`tools/build-macos.sh` drives MetaEditor through the Wine bundle that ships inside the MetaQuotes macOS build of MetaTrader 5. It resolves the compiler and prefix, converts macOS paths to the prefix's `Z:` drive mapping, decodes MetaEditor's UTF-16LE log, and **exits non-zero on any error or warning**, so it is usable as a commit gate. It is macOS-only and assumes the standard install locations:
+`tools/build-macos.sh` drives MetaEditor through the Wine bundle that ships inside the MetaQuotes macOS build of MetaTrader 5. It resolves the compiler and prefix, converts macOS paths to the prefix's `Z:` drive mapping, decodes MetaEditor's UTF-16LE log, aborts after `BUILD_TIMEOUT` seconds (default 300) if MetaEditor hangs, and **exits non-zero on any error or warning**, so it is usable as a commit gate. `--install` copies the compiled `FXNews.ex5` into the terminal's `MQL5/Indicators/FXNews/` folder after a clean build. Exit codes: 0 clean, 1 errors or warnings, 2 environment problem, 3 no result line, 4 timeout. It is macOS-only and assumes the standard install locations:
 
 ```text
 wine64    /Applications/MetaTrader 5.app/Contents/SharedSupport/wine/bin/wine64
