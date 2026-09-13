@@ -4,7 +4,7 @@ Open tasks and known bugs for FXNews. Numbers are stable task ids from the produ
 
 Status values: Open, Start, Progress, Test, Audit, Done, Deferred. A task is Done only after it compiled cleanly (`tools/build-macos.sh`), passed the census (`tools/census.py`), passed the headless self-test (`tools/selftest-macos.sh`) and was re-read against its original finding.
 
-**Progress: 105 of 120 done** (Done 105, Open 15).
+**Progress: 112 of 120 done** (Done 112, Open 8).
 
 Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated.
 
@@ -127,8 +127,8 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 
 | # | Status | Task |
 | --- | --- | --- |
-| 81 | Open | 3825-4291 direction-independent evaluation (execution, calendar, session, tick z, basket agreement) done twice per profile; evaluate once per profile per scan. |
-| 82 | Open | 3971/4499 reason/tag strings built for every profile every scan; build lazily for displayed/debug rows. |
+| 81 | Done | 3825-4291 direction-independent evaluation (execution, calendar, session, tick z, basket agreement) done twice per profile; evaluate once per profile per scan. |
+| 82 | Done | 3971/4499 reason/tag strings built for every profile every scan; build lazily for displayed/debug rows. |
 | 83 | Done | 6232 CopyTicks per symbol per scan even when quote_time_msc unchanged; cache keyed on quote_time_msc; sibling reuse must also check a scan stamp (3358/6296). |
 | 84 | Done | 3260/3342 two M1 CopyRates per symbol per scan; copy once, derive both. |
 | 85 | Done | 3155 spread/snapshot statistics recomputed when no new sample; guard on new_quote_sample; per-call dynamic arrays -> scratch buffers. |
@@ -167,11 +167,11 @@ Line numbers refer to `FXNews.mq5` at commit 9069ca3 (version 2.3) unless stated
 
 | # | Status | Task |
 | --- | --- | --- |
-| 106 | Open | SelfTestNear tolerance (0.0001 equals PipSize expectations); relative tolerance. |
-| 107 | Open | Remove tautologies (BaselineHorizonMinutes positive, ObjectNamespaceToken non-empty); assert token charset; currency indices via codes. |
-| 108 | Open | New group: historical engine (synthetic M1 array with gap: boundary, aggregation, ATR, range box, outcome target/stop/both/neither, buckets, ProfitFactorProxy, ScoreEdge, AutotuneObjective floor, ApplyHistoricalCap, TimeframeMinutes all branches). |
-| 109 | Open | New group: signal history (eviction with dwell, insert/update, held score, ordering), FitDashboardText/PadRight/FormatLocalTimestamp, IsRolloverTime, ring indices, shared composite function (task 89), RobustZ/SpeedRobustZ agreement, availability gating. |
-| 110 | Open | RunSelfTest prints the total from counters; docs stop hard-coding the number (currently 72, docs say 74). |
+| 106 | Done | SelfTestNear tolerance (0.0001 equals PipSize expectations); relative tolerance. |
+| 107 | Done | Remove tautologies (BaselineHorizonMinutes positive, ObjectNamespaceToken non-empty); assert token charset; currency indices via codes. |
+| 108 | Done | New group: historical engine (synthetic M1 array with gap: boundary, aggregation, ATR, range box, outcome target/stop/both/neither, buckets, ProfitFactorProxy, ScoreEdge, AutotuneObjective floor, ApplyHistoricalCap, TimeframeMinutes all branches). |
+| 109 | Done | New group: signal history (eviction with dwell, insert/update, held score, ordering), FitDashboardText/PadRight/FormatLocalTimestamp, IsRolloverTime, ring indices, shared composite function (task 89), RobustZ/SpeedRobustZ agreement, availability gating. |
+| 110 | Done | RunSelfTest prints the total from counters; docs stop hard-coding the number (currently 72, docs say 74). |
 
 ## L. Documentation and release
 
