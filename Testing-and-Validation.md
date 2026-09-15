@@ -52,6 +52,8 @@ Stateful behaviour that the self-test does not cover: the live signal lifecycle,
 
 The script compiles the indicator and the harness script `tools/mql5/FXNewsSelfTest.mq5`, installs the build under `MQL5/Indicators/FXNews-selftest/` (never the live `FXNews/` folder), starts the terminal with a one-shot startup configuration that runs the harness on an EURUSD M5 chart, waits for the verdict label, reads the Experts journal and exits 0 only on `SELFTEST PASSED` with zero failed assertions, or on a complete VALIDATION / AUTOTUNE report over EURUSD and GBPUSD on M5 and H1. The harness files are removed again on exit. The terminal must not be running when it starts; the self-test takes about 20 seconds.
 
+**The historical modes need M1 history at run time.** `--validation` and `--autotune` exit non-zero unless the report shows loaded symbols, loaded M1 bars and evaluated boundaries. A report over no data is not a quiet report, it is an empty one, and it used to pass. The one-shot terminal authorizes and shuts down within a couple of seconds, which is not long enough to trigger an on-demand download of ninety days of M1, so on a machine that has not opened these symbols recently the gate fails with *"read no history: 0 symbol(s) loaded, 0 M1 bar(s)"* and tells you to open an M1 chart for each symbol first. That failure is truthful, not a flake: it means the historical engine was never exercised. Pre-open the basket's M1 charts and let them download before running the historical modes, and treat a green historical gate that reports zero bars as a defect rather than a pass.
+
 ## Dead-Code Census
 
 ```bash
