@@ -164,6 +164,7 @@ The recent-signal list is a record of the best events: at most ten unique symbol
 | `HistoricalWarmupBars` | `500` | Minimum M1 warmup before historical evaluation starts. |
 | `HistoricalMaxBoundariesPerProfile` | `2000` | Boundaries (scan-timeframe bar closes) evaluated per profile at most, `10` through `20000`. Denser history is sub-sampled uniformly and the report prints the coverage. Renamed from `HistoricalMaxSignalsPerProfile` in 3.0, whose name described something the input never did. |
 | `AutotuneMinSignals` | `100` | Minimum candidate sample count required before Autotune reports a recommendation. Candidates below this floor are not ranked at all. |
+| `HistoricalHistoryWaitSeconds` | `60` | How long a historical mode polls for on-demand M1 history before declaring a symbol unavailable, `0` through `600`. MT5 downloads M1 history when `CopyRates` first asks for an uncached window and returns nothing until it arrives; treating the first empty read as final made the validator produce an empty report on a terminal that had simply not opened the symbol yet. `0` restores that single-attempt behaviour. A symbol needing longer than this budget still reports as unavailable, and the report's `Symbols loaded/requested` line shows it. |
 
 The historical modes score bar history through the same composer as the live scanner; see [Validation and Autotune](Validation-and-Autotune) for what bar data cannot provide.
 
