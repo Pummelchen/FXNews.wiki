@@ -1,25 +1,32 @@
 # Testing and Validation
 
-FXNews has no CI workflow; the gates below run locally. Record what was actually run; do not treat static review as a successful compile or runtime test.
+The `gates` CI workflow enforces the analysis gates; the two MetaTrader gates run locally. Record what was actually run, and do not treat static review as a successful compile or runtime test.
 
-## The Three Gates
+## The Gates
 
 | Gate | Command | What it proves |
 | --- | --- | --- |
 | Compile | `./tools/build-macos.sh` | Syntax and types; exits non-zero on any error or warning. |
 | Census | `tools/census.py` | No uncalled function, unreferenced input / `#define` / global / enum member, write-only struct field, write-only local, unused parameter, placeholder token or string literal in a `StringFormat` slot. |
-| Self-test | `./tools/selftest-macos.sh` | 117 assertions in eight groups pass inside the terminal. |
+| Contracts | `tools/contracts.py` | The verdict labels, result line, parsed report fields and harness install path still agree across the indicator, the harness and the gate scripts, and the dashboard still refreshes its history cache before branching on display mode. None of this is visible to the compiler. |
+| Self-test | `./tools/selftest-macos.sh` | Every assertion in eight groups passes inside the terminal; the result line prints the total. |
 
-All three must pass before a commit; the Release Checklist adds the historical runs and the manual scenarios.
+All four must pass before a commit; the Release Checklist adds the historical runs and the manual scenarios. `selftest-macos.sh` runs the contract check itself before compiling, so a broken contract is reported as a contract rather than as a timeout.
+
+## What CI Covers, and What It Cannot
+
+The `gates` workflow runs on every push and every pull request: the census, the contract check, `ruff` check and format, `mypy --strict`, `bandit`, `shellcheck`, `shfmt -d`, and a `gitleaks` scan of the **full history** rather than just the tip.
+
+It deliberately does not run the compile or the self-test. Those need Wine, Rosetta 2 on Apple Silicon, and a terminal with broker history, which a hosted Linux runner cannot provide. A green workflow therefore means *the analysis gates passed*, not *the release is verified* — treat a green badge as necessary and never sufficient, and run the two MetaTrader gates on a Mac before any release. The tool versions are pinned in the workflow and match `AUDIT/environment.md`, so a local run and a CI run mean the same thing.
 
 ## Minimum Validation
 
 | Change type | Required checks |
 | --- | --- |
 | Wiki or README only | Check links, spelling, source consistency, input coverage, terminology, and staged files |
-| Any `FXNews.mq5` change | The three gates |
+| Any `FXNews.mq5` change | All four gates |
 | Startup or input handling | Attach with valid defaults and verify intended invalid-input rejection |
-| Scoring or state | The three gates, a `--validation` run, then a Live scan in a demo terminal inspecting reasons, caps, state transitions, and cooldowns |
+| Scoring or state | All four gates, a `--validation` run, then a Live scan in a demo terminal inspecting reasons, caps, state transitions, and cooldowns |
 | Dashboard | Verify status, optional diagnostics, active rows, the recent-signal list in the default mode, tooltips, resizing, and cleanup |
 | Alerts | Test only the changed opt-in channel; verify correlation-leader dispatch, the per-profile spacing, the global limit and the retry cap |
 | Calendar | Test with calendar context disabled and enabled when MT5 data is available |
@@ -68,7 +75,7 @@ The compiler cannot do this: it warns only about a variable that is never touche
 
 ### Compile and Startup
 
-Run the three gates. Attach the compiled indicator to a chart in a demo or non-production terminal with default settings. Confirm the status line appears, no trade operation occurs, and no unexpected file is created.
+Run all four gates. Attach the compiled indicator to a chart in a demo or non-production terminal with default settings. Confirm the status line appears, no trade operation occurs, and no unexpected file is created.
 
 ### Symbol and Timeframe Parsing
 

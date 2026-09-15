@@ -20,7 +20,7 @@ compiler  ~/Library/Application Support/net.metaquotes.wine.metatrader5/
             drive_c/Program Files/MetaTrader 5/MetaEditor64.exe
 ```
 
-Beyond that there is no repository-local install, lint, typecheck, format, test, migration, Docker, or deployment command. MetaEditor compilation is the available syntax and type validation path. The release and distribution process is not currently documented.
+Beyond that there is no repository-local install, migration, Docker, or deployment command. The gates are the available validation path: `tools/census.py` and `tools/contracts.py` are plain Python 3.14 and run on any platform, `tools/build-macos.sh` compiles through MetaEditor and is the only syntax and type validation, and `tools/selftest-macos.sh` drives the terminal. Linting, type checking and formatting are enforced by the `gates` CI workflow rather than by a repository-local command. Release validation and distribution are manual; the sequence is in [Release Checklist](Release-Checklist).
 
 ### What the compiler will not catch
 

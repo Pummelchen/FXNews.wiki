@@ -34,6 +34,6 @@ The current source version is **3.0** (`#property version "3.000"`). See [Change
 
 ## Project Structure
 
-The product is intentionally compact. `FXNews.mq5` contains the complete indicator implementation; `tools/` holds the macOS build script, the dead-code census and the headless test harness; `.gitignore` prevents MetaTrader build and runtime artifacts from entering source control. There is no package manager, database, container setup or CI workflow in the repository.
+The product is intentionally compact. `FXNews.mq5` contains the complete indicator implementation; `tools/` holds the shared Wine/MetaTrader environment, the macOS build script, the dead-code census, the cross-file contract check and the headless test harness; `.gitignore` prevents MetaTrader build and runtime artifacts from entering source control. There is no package manager, database or container setup. A `gates` CI workflow enforces the Linux-runnable checks — the census, the contract check, the linters and a full-history secret scan — while the two MetaTrader gates stay manual because they need Wine and a terminal with broker history.
 
 The source code is the authority when this wiki and the implementation disagree. User-visible behavior, settings, safety boundaries, and validation procedures should be updated here whenever the indicator changes.
