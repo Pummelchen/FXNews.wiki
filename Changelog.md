@@ -2,6 +2,54 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 3.1 — 2026-09-15
+
+Pre-production audit of the indicator and its tooling, 57 tracked tasks, merged as PR
+[#10](https://github.com/Pummelchen/FXNews/pull/10) after Phase E passed from a fresh clone on a
+host that did none of the development. Per-task evidence is in the
+[Project Tracker](Project-Tracker) and in `AUDIT/ledger.md` in the repository.
+
+The gate numbers at the merged revision: zero-warning compile, `census` 0 findings, `contracts` 0
+violations across 9 contracts, self-test **199 assertions, 0 failed** (117 at baseline), scanners
+(ruff, ruff format, mypy `--strict`, bandit, shellcheck, shfmt, full-history gitleaks) all clean,
+Python coverage 83%.
+
+**Scoring and correctness**
+
+- The composer's engine gating now requires an engine to be both **enabled and measured** before its reading can confirm a signal or satisfy the single-feature test. An unmeasured component's leftover value could previously suppress a cap.
+- Currency strength excludes the 5-minute term from the normaliser when that movement has not been measured, basket agreement no longer counts an unmeasured peer, and the overextension cap is gated on the exhaustion penalty actually having been measured.
+- Session baselines track their spread, tick-rate and tick-volume series separately; a series that could not be sampled no longer reports a z-score built from another series' samples.
+- The historical boundary features carry explicit acceleration and continuation availability flags instead of implying them.
+- `ComputeBreakoutStructure` initialises every output field, so it is genuinely pure.
+- The execution spread gate is one shared function used by both the live path and the historical modes; it previously existed twice.
+- `MaxQuoteAgeSeconds` and `FullHoldScoreSeconds` gained upper bounds. Both had only a lower bound, so a large value silently made its gate vacuous.
+
+**Reporting**
+
+- The historical reports now state whether the sample supports the score's own ranking claim. On the audit's sample it did **not** (every bucket average 30-minute R negative, no candidate beat CURRENT); the reports said nothing either way before. Filled buckets are compared and the outcome printed with the numbers. This is a disclosure change, not a scoring change — whether the score *should* rank better is an open strategy question.
+- The `85+` bucket row now says it is unreachable in historical mode rather than showing a bare zero, and the model-limits lines name the caps that cannot bind there.
+- The absolute 95 ceiling records a reason string like every other ceiling; it was the only cap that clamped silently.
+
+**Inputs**
+
+- Added `HistoricalHistoryWaitSeconds` (default 60, maximum 600). `CopyRates` returns 0 while an on-demand download is in flight; the historical loader now waits, bounded by this input, instead of proceeding with no bars.
+
+**Tests and tooling**
+
+- The self-test grew from 117 to 199 assertions: input validation (every one of the 18 numeric guard blocks, each perturbed out of range), the composer's ceiling behaviour, breakout-blend arithmetic, the bar-close confirmation rule, alert rate limits and group election, the dashboard row lifecycle, the ATR definition and the ranking comparison.
+- `tools/contracts.py` is new: 9 cross-file contracts covering the string contracts between the indicator, the harness and the gate scripts, which no compiler sees, plus structural invariants for defects whose behaviour is not observable from a test.
+- A GitHub Actions workflow runs every gate that does not need Wine; the two MetaTrader gates stay manual by necessity and the workflow says so.
+- `tools/census-allow.txt` now exists (the documented path resolved to nothing before), `.mailmap` consolidates five author identities, and coverage artifacts are git-ignored.
+- `--install` reports whether the target directory existed, verifies the copied binary's length and warns about a stale `.mq5` beside it.
+
+**Findings disproved rather than fixed**
+
+Five reported defects were investigated and found correct: the wick penalty's absence from the breakout normaliser (adding it would cap the component at 0.86 for every candle), the `hold_score = 0` branch (a real measurement, not a default), the degenerate `RobustZ` of zero (the exact z, because the current spread enters the ring first), the alert-group identity (deliberate; suppression is displayed as `(N)`), and `SmoothStep`'s edge re-orientation (the fix for a pre-1.4 defect that scored 1.00 for moves *against* the signal). Each disproof is recorded in the source so it is not re-filed.
+
+**Not changed**
+
+No order placement, no file persistence, no `WebRequest`, no sockets, no DLL imports — verified mechanically across all history. Autotune remains advisory and never writes settings. The terminal keeping only 63 characters of a label is still the constraint every row is composed to.
+
 ## 3.0 — 2026-09-13
 
 Production audit of the whole indicator (120 tracked tasks, see the [Project Tracker](Project-Tracker)). Scoring semantics changed, one input was renamed and one added, so the major version moves.
