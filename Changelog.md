@@ -2,6 +2,56 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 3.3 — 2026-09-16
+
+No input changed and no scoring weight changed. The historical reports can say more, and one silent
+data loss is fixed.
+
+**The chart symbol no longer disappears from a historical run**
+
+The symbol most likely to be evaluated is the one on the chart, and it was the one the historical
+modes could not read. The cause, established by measurement rather than inference: MetaTrader builds
+the M1 series for the chart symbol *only when the chart itself is on M1*. On any other timeframe
+`CopyRates` returns `ERR_HISTORY_NOT_FOUND` (4401) for that symbol alone, while every other symbol
+downloads on demand. The report said `Symbols 1/2`, which reads as missing data.
+
+- The self-test gate now runs the historical modes on an **M1 chart** (`FXNEWS_CHART_SYMBOL` moves the
+  chart off the evaluated list entirely, which a long window needs because the chart symbol's series
+  holds only what the chart loaded).
+- The indicator now **warns before** a long run when the chart symbol is in `SymbolsToScan` and the
+  chart is not M1, and its skip message names the remedy instead of suggesting a history download that
+  does not help.
+
+Opening a temporary M1 chart at runtime was implemented, tested and **removed**: it does not produce
+the series. The limitation is in the terminal, so the honest contribution is to say so early.
+
+**The report now compares each bucket against break-even**
+
+Average R cannot answer whether a bucket was ever profitable, because a bucket can rank badly on
+average and still be the only one above the hit rate its own geometry needs. Each bucket now carries
+its 30-minute target and stop rates, the section prints the break-even rate for the configured
+target/stop, and it states plainly whether any populated bucket clears it.
+
+**What the evaluation found, stated as a disclosure**
+
+Measured across 7 majors and 8 years (2018–2026), 20 665 917 M1 bars, 25 074 boundaries, 2 714
+signals: **no populated bucket reaches the 41.2% break-even rate**, and the ranking verdict is not
+stable — it read NOT SUPPORTED on 48.8 and 730 days, SUPPORTED on 2900 days with 6 symbols, and NOT
+SUPPORTED on the same window with the seventh symbol added. The instability is the well-evidenced
+part; no single run should be quoted as the answer. No bucket has ever reached break-even on any
+window or symbol count.
+
+**Also**
+
+- `MAX_HISTORICAL_LOOKBACK_DAYS` raised from 365 to 3650. The whole-window M1 load was suspected of
+  being the real bound and was measured instead: ~3 million bars per symbol in one call is fine.
+- The gate script exposes `FXNEWS_HISTORICAL_SYMBOLS`, `FXNEWS_HISTORICAL_LOOKBACK_DAYS`,
+  `FXNEWS_CHART_SYMBOL` and `FXNEWS_SELFTEST_TIMEOUT`. Note the harness forwards only its first three
+  inputs, so a **lookback override does not reach the indicator** and the run silently uses the
+  default — stated in the script so it is not mistaken for a working override.
+- A terminal with `MaxBars` (Options → Charts → *max bars in chart*) set low silently truncates every
+  historical window; 50 000 returned 48.8 days whatever was requested.
+
 ## 3.2 — 2026-09-15
 
 Follow-up to 3.1, covering the two items that release left explicitly open. No input changed and no
