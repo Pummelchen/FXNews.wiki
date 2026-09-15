@@ -2,6 +2,56 @@
 
 This page records versioned source revisions. A changelog entry is not, by itself, evidence of a production release; use the [Release Checklist](Release-Checklist) for the required validation and publication evidence.
 
+## 3.2 — 2026-09-15
+
+Follow-up to 3.1, covering the two items that release left explicitly open. No input changed and no
+scoring weight changed; the difference is in what the historical reports can tell you.
+
+**The ranking evaluation can now say why the ranking failed**
+
+3.1 made the historical reports disclose *whether* the score ranked outcomes on the sample. It could
+not say *why*, which is the actionable half. The samples are now bucketed twice from one recording —
+on the displayed score and on the score before any cap applied — with the number of capped samples
+reported per bucket, and the report states what the two bucketings' agreement or disagreement means.
+
+**The measured answer, on the audit's samples**
+
+| run | displayed score | score before the caps |
+|---|---|---|
+| validation (2 589 boundaries, 605 signals) | 80+ **−0.082 R** vs 60+ −0.068 R | 85+ **−0.141 R** vs 60+ −0.068 R |
+| autotune (2 584 boundaries) | 80+ **−0.229 R** vs 60+ −0.004 R | 85+ **−0.256 R** vs 60+ −0.004 R |
+
+Both bucketings fail in the same direction, so on these samples **the score did not rank 30-minute
+outcomes and the cap ladder is not the cause.** The report states this in those terms rather than
+leaving you to infer it.
+
+The cap incidence is informative in its own right: of 605 signals, 198 have a pre-cap score in the
+85+ band and **every one of them was capped down** — none survive into the 85+ displayed bucket — and
+150 of the 164 samples in the 80−84 displayed bucket are capped samples. The bands a reader would
+read as strongest are populated largely by penalised events.
+
+**What this does not establish.** The score is documented as an *event-quality* ranking, not a
+probability or a trade instruction, and nothing here tests event quality — only whether it ranks
+forward return. The measured claim is narrow: on one symbol over 48.8 days the score did not rank
+30-minute outcomes, and the caps are not why. Whether the score *should* rank returns, and whether a
+longer or multi-symbol sample would show an edge this one cannot, remain open questions for a human.
+No weights were changed, because tuning them against the sample that exposed the failure would be
+curve-fitting rather than measurement.
+
+**Dashboard coverage**
+
+The active-signal rows branch (`ShowActiveSignalRows`) had no behavioural test because it needs a
+running scan. Its two decisions are now pure functions and are tested: which profiles are selected
+(`EligibleForActiveSignalRow` — active, direction set, above the display floor, and a group leader
+when only leaders are shown) and how they are ordered and bounded (`SortDashboardSignalsTopN` —
+descending sort score, ties broken on profile index so the rank cannot swap between scans, and a row
+budget clamped at zero so a misconfigured budget ranks nothing rather than everything).
+
+The row text and tooltip builders still read profile globals and are exercised only by rendering;
+that is stated here rather than implied.
+
+Self-test total: **117 → 218** assertions.
+
 ## 3.1 — 2026-09-15
 
 Pre-production audit of the indicator and its tooling, 57 tracked tasks, merged as PR

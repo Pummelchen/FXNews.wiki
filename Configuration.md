@@ -1,6 +1,6 @@
 # Configuration
 
-This page documents every input currently declared by `FXNews.mq5`. Defaults shown here match the source at version 3.1, and all 87 declared inputs are listed. Autotune only reports a recommendation; it never changes the active runtime settings or input dialog.
+This page documents every input currently declared by `FXNews.mq5`. Defaults shown here match the source at version 3.2, and all 87 declared inputs are listed. Autotune only reports a recommendation; it never changes the active runtime settings or input dialog.
 
 ## Operating Mode and Scan Scope
 
