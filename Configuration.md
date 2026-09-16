@@ -159,7 +159,7 @@ The recent-signal list is a record of the best events: at most ten unique symbol
 | `OutcomeHorizonMinutes3` | `30` | Third forward outcome horizon. Must not be shorter than the second, and at most `240`. |
 | `OutcomeTargetAtr` | `0.50` | Favorable target distance in ATR. Shared by every Autotune candidate. |
 | `OutcomeStopAtr` | `0.35` | Adverse stop distance in ATR. Shared by every Autotune candidate. |
-| `HistoricalLookbackDays` | `90` | Calendar days loaded backward from the latest closed M1 bar, weekends included; the report prints the span actually loaded. |
+| `HistoricalLookbackDays` | `90` | Calendar days loaded backward from the latest closed M1 bar, weekends included; the report prints the span actually loaded, which is the number to trust. The ceiling is 3650 days. **A low terminal *max bars in chart* setting truncates this silently** — with `MaxBars=50000` a 90-day request returned 48.8 days — so raise it (Options → Charts) before a long run. |
 | `HistoricalStepMinutes` | `1` | Minimum minutes between evaluated boundaries. |
 | `HistoricalWarmupBars` | `500` | Minimum M1 warmup before historical evaluation starts. |
 | `HistoricalMaxBoundariesPerProfile` | `2000` | Boundaries (scan-timeframe bar closes) evaluated per profile at most, `10` through `20000`. Denser history is sub-sampled uniformly and the report prints the coverage. Renamed from `HistoricalMaxSignalsPerProfile` in 3.0, whose name described something the input never did. |

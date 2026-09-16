@@ -104,7 +104,15 @@ Test alerts only in a controlled terminal. Push messages leave the local chart c
 
 ## Validation or Autotune Has Too Few Signals
 
-Read the report's coverage lines: the span actually loaded per symbol, the boundaries evaluated and the sub-sampling stride, the boundaries rejected for gaps, the spread source mix, and the signals whose outcome window was too gapped. A symbol without M1 history in the window is named in the Journal with the error code; open a chart of that symbol so the terminal downloads it, then re-run. Raise `HistoricalMaxBoundariesPerProfile` or `HistoricalLookbackDays` before lowering `AutotuneMinSignals`.
+Read the report's coverage lines: the span actually loaded per symbol, the boundaries evaluated and the sub-sampling stride, the boundaries rejected for gaps, the spread source mix, and the signals whose outcome window was too gapped.
+
+Three causes are worth ruling out in this order, because each produces a plausible-looking report rather than an error:
+
+1. **The chart is not on M1.** MetaTrader builds the M1 series for the chart symbol only when the chart timeframe is M1; on any other timeframe that one symbol returns `4401` and is skipped while the rest load normally. The indicator warns before the run and the skip message names it.
+2. **The terminal's *max bars in chart* setting is low** (Options → Charts). It silently truncates every window regardless of `HistoricalLookbackDays` — `50000` yielded 48.8 days on a 90-day request. Read the report's `Window:` line and compare it with the requested span.
+3. **A symbol genuinely has no history for the window**, or is not selected in Market Watch. It is named in the Journal with the error code; let the terminal download it and re-run.
+
+Raise `HistoricalMaxBoundariesPerProfile` or `HistoricalLookbackDays` before lowering `AutotuneMinSignals`.
 
 See [Validation and Autotune](Validation-and-Autotune) for what the historical model can and cannot measure.
 

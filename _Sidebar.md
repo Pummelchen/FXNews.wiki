@@ -1,11 +1,12 @@
-## FXNews
+## Using FXNews
 
 - [Home](Home)
 - [Installation](Installation)
-- [Validation and Autotune](Validation-and-Autotune)
-- [Configuration](Configuration)
 - [Signal Logic](Signal-Logic)
+- [Configuration](Configuration)
+- [Validation and Autotune](Validation-and-Autotune)
 - [Operations and Troubleshooting](Operations-and-Troubleshooting)
+- [Known Limitations](Known-Limitations)
 
 ## Maintainers
 
@@ -14,6 +15,5 @@
 - [Testing and Validation](Testing-and-Validation)
 - [Safety and Security](Safety-and-Security)
 - [Release Checklist](Release-Checklist)
-- [Known Limitations](Known-Limitations)
 - [Changelog](Changelog)
 - [Project Tracker](Project-Tracker)

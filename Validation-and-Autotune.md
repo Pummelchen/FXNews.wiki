@@ -20,8 +20,11 @@ Treat historical results as comparative evidence about the ranking, not as a rep
 ## 1. Prepare History
 
 1. Compile and attach `FXNews` from `MQL5/Indicators/FXNews`.
-2. Add the configured symbols to Market Watch and open a chart of each so the terminal downloads its M1 history; a symbol without history in the window is named in the Journal with the error code and skipped.
-3. Start with a practical subset of symbols and timeframes before expanding the workload.
+2. **Put the chart on M1.** MetaTrader builds the M1 series for the symbol the chart is on *only when the chart timeframe is M1*. On any other timeframe that one symbol returns `4401` and is skipped while every other symbol in the basket downloads on demand — so the symbol most likely to be dropped is the one you were looking at. The indicator warns before the run when this applies, and its skip message names it. Attaching to an M1 chart is enough.
+3. **For a window longer than the chart has loaded, point the chart at a symbol you are not evaluating.** An M1 chart is necessary but not sufficient: the chart symbol's M1 series holds only what the chart itself loaded, so a multi-year request for it still fails. The headless gate does this with `FXNEWS_CHART_SYMBOL`.
+4. Add the evaluated symbols to Market Watch and let the terminal download their history. A symbol without history in the window is named in the Journal with the error code and skipped.
+5. **Check the terminal's *max bars in chart* setting** (Options → Charts). A low value silently truncates every window whatever you request — `50000` returned 48.8 days on a 90-day request and would cap a multi-year one the same way. The only place it shows is the report's `Window:` line, so read that line rather than assuming it matches `HistoricalLookbackDays`.
+6. Start with a practical subset of symbols and timeframes before expanding the workload.
 
 Suggested baseline inputs:
 
@@ -51,6 +54,13 @@ The Journal announces the start; the run is synchronous and the chart updates wh
 - count and average 30-minute R per score bucket (`<65`, `65-69`, `70-74`, `75-79`, `80-84`).
 
 Do not rely on a configuration when the sample is small or higher buckets fail to show more favourable behaviour than lower ones. A first run on the development broker over two profiles (EURUSD and GBPUSD on M5 and H1, 89 days) produced 224 signals with a stop-first rate near 76% and negative average R at every horizon; that is the kind of answer the validator exists to give, and it is not evidence about any other broker, basket or window.
+
+**What the largest run to date found**, so you know the shape of the answer to expect. Seven majors over eight years (2018–2026), 20 665 917 M1 bars, 25 074 boundaries, 2 714 signals: profit-factor proxy **0.70**, average 30-minute R **−0.197**, bucket hit rates 31.5–33.2%, and **no populated bucket reaches the 41.2% break-even rate** for the default 0.50/0.35 geometry. Two facts from that work are worth carrying into any run you do:
+
+- **The window matters more than any single number.** The same rules scored profit-factor 0.75 on 48.8 days, 0.90 on 730 days and 0.70 on 2900 days. The default 90 days is not representative, and the ranking verdict flipped between windows across that work — so treat a single-window result as one sample, not as the answer.
+- **The score edge is the line to read first.** It compares the average score of signals that reached the target against those that hit the stop. On the largest run the difference was **−0.1 points**: signals that won and signals that lost scored essentially the same. When that number is near zero the score is not separating outcomes on your data, whatever the bucket table appears to show.
+
+None of it is a forecast for your broker, basket or target geometry, and none of it is a reason to tune the score until your own backtest looks better — that is fitting to the sample that exposed the weakness.
 
 ## 3. Run Autotune
 
@@ -113,3 +123,5 @@ Re-run the comparison after changing broker, account type, symbol basket, scan t
 ## Headless runs on macOS
 
 `./tools/selftest-macos.sh --validation` and `--autotune` run a short pass over EURUSD and GBPUSD on M5 and H1 through the terminal and fail unless the report completes. They exercise the engine end to end; they are not a substitute for a run over your own basket.
+
+The gate takes `FXNEWS_HISTORICAL_SYMBOLS`, `FXNEWS_HISTORICAL_LOOKBACK_DAYS`, `FXNEWS_CHART_SYMBOL` and `FXNEWS_SELFTEST_TIMEOUT`. **The lookback override does not reach the indicator** — the test harness passes only its first three inputs, so the run silently uses the default value; the script says so rather than pretending otherwise. Change the input default if you need a non-default window in a headless run.
