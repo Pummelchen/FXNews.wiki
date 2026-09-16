@@ -16,7 +16,7 @@ Kept only long enough to orient a reader. The evidence is in the repository, not
 
 | id | Item | Resolution |
 | --- | --- | --- |
-| T-04 | `RELEASE.md` Part 2 said "No releases yet" | Fixed in the master and in the copy. The correction went into `docs/release-rules.md` in `TinyTitan` (the source of the text) and into this repository's `RELEASE.md`; the two FXNews sections were then compared programmatically and are identical. The heading carries the release count to match every sibling section, and the closing bullet records tag `v3.300`, source commit `361d873` and the three attached assets. |
+| T-04 | `RELEASE.md` Part 2 said "No releases yet" | Fixed. The heading carries the release count and the closing bullet records tag `v3.300`, source commit `361d873` and the three attached assets. Corrected in the `TinyTitan` master and in the copy here while the two were still coupled; the coupling was then removed entirely and `RELEASE.md` became this repository's own file, governed from nowhere else. |
 | T-03 | `AGENTS.md` claimed "There are no GitHub releases and no tags" | Corrected. The orientation paragraph now points at the [`v3.300`](https://github.com/Pummelchen/FXNews/releases/tag/v3.300) release and at `RELEASE.md`. |
 | T-02 | MetaEditor build number not recorded | Recorded: **build 6198**. `terminal64.exe` and `MetaEditor64.exe` both carry file version `5.0.0.6198` in the PE version resource, corroborated by 57 occurrences of `6198` in the terminal's own journal. Neither `strings` nor the MetaEditor compile log exposes it, which is why it had gone unrecorded. This also corrected the wiki's unattested "build 6193". |
 | T-05 | Supported build range undeclared | Closed as not a defect. The range is a statement about what has been exercised, and that statement is on [Known Limitations](Known-Limitations): build 6198 only. |
@@ -32,10 +32,10 @@ Kept only long enough to orient a reader. The evidence is in the repository, not
 - Limitations that are *accepted properties* of the product rather than open work belong on
   [Known Limitations](Known-Limitations), not here. A limitation becomes an item on this page only when
   someone intends to change it.
-- **Work happens in one repository.** A correction that belongs in another one — including the
-  `TinyTitan` master behind `RELEASE.md` — is listed here with the exact change and applied only when
-  the owner asks for it. `AGENTS.md` states this for every agent harness.
-- **The deployment of `RELEASE.md` is manual.** The tool that generated the copies was removed because
-  it wrote to every repository unconditionally, so there is no drift gate any more: keeping a copy in
-  step with the master is a discipline, and a copy that disagrees with it is a defect. Compare the
-  sections directly when either changes.
+- **Work happens in one repository.** A correction that belongs in another repository is reported to
+  the owner with the exact edit, not applied from here. `AGENTS.md` states this for every agent
+  harness.
+- **`RELEASE.md` is this repository's own file.** It is edited here and is not deployed from anywhere:
+  there is no master in another repository and nothing outside can overwrite it. The coupling that
+  once existed between this repository and the `TinyTitan` master was removed, and with it the tool
+  that synchronised them.
