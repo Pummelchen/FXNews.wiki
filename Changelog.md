@@ -52,6 +52,8 @@ window or symbol count.
 - A terminal with `MaxBars` (Options → Charts → *max bars in chart*) set low silently truncates every
   historical window; 50 000 returned 48.8 days whatever was requested.
 
+Cut as release [`v3.300`](https://github.com/Pummelchen/FXNews/releases/tag/v3.300) — `FXNews.mq5`, `FXNews.ex5` and `FXNews-3.300.sha256` attached. The notes name the checks that back each change and the checks that did not run.
+
 ## 3.2 — 2026-09-15
 
 Follow-up to 3.1, covering the two items that release left explicitly open. No input changed and no
