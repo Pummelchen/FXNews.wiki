@@ -119,6 +119,6 @@ For README or wiki changes:
 - Gaps or limited depth in M1 and tick history, and brokers whose M1 bars carry no spread column.
 - `CopyRates` and `CopyTicks` performance.
 - MT5 economic-calendar availability.
-- Chart font and object rendering across terminal builds and display settings; the 63-character label limit was verified on build 6193.
+- Chart font and object rendering across terminal builds and display settings; the 63-character label limit was verified on build 6198.
 
 Use the [Release Checklist](Release-Checklist) for the final production gate.

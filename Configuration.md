@@ -146,7 +146,7 @@ Session hours use the broker's server clock, `0` through `23`. A session whose s
 | `ShowDiagnosticsPanel` | `false` | Pins the diagnostics string to rows 2 and 3; signal rows then start at row 4 instead of row 2. |
 | `PrintDiagnosticsEveryMinute` | `false` | Writes the diagnostics string to the Journal once per minute. |
 
-The terminal keeps only the first 63 characters of a chart label (verified on build 6193), so every row is composed to that budget and longer report lines wrap onto extra labels. Rows are also fitted to the chart width with `...`; the tooltip always carries the full text.
+The terminal keeps only the first 63 characters of a chart label (verified on build 6198), so every row is composed to that budget and longer report lines wrap onto extra labels. Rows are also fitted to the chart width with `...`; the tooltip always carries the full text.
 
 The recent-signal list is a record of the best events: at most ten unique symbol/timeframe/direction entries that reached `RecentListMinScore`. A new entry is rendered on the scan it appears; scores refresh at most every ten seconds. An entry is updated while its signal stays above the threshold and keeps its last displayable score when the signal fades; it leaves the list only when a newer entry needs its slot, and the slot that goes is the oldest one that has been on the chart for at least 30 seconds (the tail if none has). The list is sorted by displayed score. Both the list size and the dwell are compile-time constants (`SIGNAL_HISTORY_SIZE`, `SIGNAL_MESSAGE_MIN_VISIBLE_SECONDS`).
 

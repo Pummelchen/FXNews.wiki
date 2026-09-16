@@ -23,8 +23,10 @@ rather than open work — planned work is tracked on the [Project Tracker](Proje
 
 ## Environment and coverage
 
-- The exact supported MetaTrader 5 and MetaEditor build range is not declared; everything to date has
-  been exercised on MetaTrader 5 application **5.0.4501** (MetaEditor build not recorded).
+- The supported MetaTrader 5 and MetaEditor build range is not declared: everything to date has been
+  exercised on **build 6198** only. Both binaries report file version `5.0.0.6198` and the terminal's
+  own journal agrees. The macOS app bundle carries a separate packaging version, `5.0.4501` — that is
+  not the build.
 - **The terminal's *max bars in chart* setting silently truncates historical windows.** With `MaxBars`
   at `50000`, every Validation and Autotune run reported 48.8 days whatever was requested, and the only
   visible trace is the report's `Window:` line. Raise it (Options → Charts) before a long run.

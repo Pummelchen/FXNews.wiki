@@ -166,7 +166,7 @@ Production audit of the whole indicator (120 tracked tasks, see the [Project Tra
 - Quote freshness uses the trade-server clock and the connection state; the tick gap keeps the last real interval, so a stalled feed no longer reads as gap-free.
 - Confirmation: the age limit is `SignalTTLSeconds` (plus a full bar for `CONFIRM_BAR_CLOSE` candidates) instead of a hidden 300 s; a running signal is no longer re-gated on re-activation; the HYBRID hold clause needs a candidate start; reversals go through the candidate path and are judged against the age-free score.
 - Currency flow is scored leave-one-out so a pair cannot confirm itself; basket agreement never counts the symbol's own timeframes.
-- The terminal keeps only 63 characters of a label (verified on build 6193): every row is composed to that budget, the diagnostics line spans two rows, report lines wrap, and the character width is measured from the font.
+- The terminal keeps only 63 characters of a label (verified on build 6198): every row is composed to that budget, the diagnostics line spans two rows, report lines wrap, and the character width is measured from the font.
 
 **Exclude-don't-impute, applied to every component.** Spread median and robust z, tick rate, tick volume, tick sample quality, the speed windows, acceleration, continuation, candle shape, M5/M15 context and both engines carry availability flags and leave the blend and the gates when unmeasured. The neutral sentinels (0.50, 0.65, -1.0, median = current spread) are gone. Blocked debug rows distinguish `no_movement_data` (engines cannot measure yet) from `no_breakout_or_impulse`; new reasons `spread_only_breakout` and `event_expired`.
 
