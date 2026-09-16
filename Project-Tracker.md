@@ -8,9 +8,7 @@ Last updated: 2026-09-16 (source version 3.3, released as `v3.300`).
 
 ## Open
 
-| id | severity | area | Item | Why it is still open |
-| --- | --- | --- | --- | --- |
-| T-04 | S2 | process | `RELEASE.md` Part 2 says "No releases yet" | False since `v3.300`, and **only the repository owner can fix it.** `RELEASE.md` is a generated copy: its text comes from `docs/release-rules.md` in the `TinyTitan` repository, which holds Part 1 once and every project's Part 2 side by side. Agents working in FXNews must not modify another repository, and editing the deployed copy here instead would leave the two disagreeing with nothing left to reconcile them. The correction needed: in TinyTitan's FXNews Part 2, the heading becomes `## FXNews — MQL5, source and compiled artifact, 1 release` to match every sibling section, and the closing `No releases yet` bullet records tag `v3.300`, source commit `361d873` and the three attached assets. Then bring this repository's `RELEASE.md` into step by hand — the deployment is manual, since the tool that used to do it was removed for writing to every repository unconditionally. |
+_None._
 
 ## Recently closed
 
@@ -18,6 +16,7 @@ Kept only long enough to orient a reader. The evidence is in the repository, not
 
 | id | Item | Resolution |
 | --- | --- | --- |
+| T-04 | `RELEASE.md` Part 2 said "No releases yet" | Fixed in the master and in the copy. The correction went into `docs/release-rules.md` in `TinyTitan` (the source of the text) and into this repository's `RELEASE.md`; the two FXNews sections were then compared programmatically and are identical. The heading carries the release count to match every sibling section, and the closing bullet records tag `v3.300`, source commit `361d873` and the three attached assets. |
 | T-03 | `AGENTS.md` claimed "There are no GitHub releases and no tags" | Corrected. The orientation paragraph now points at the [`v3.300`](https://github.com/Pummelchen/FXNews/releases/tag/v3.300) release and at `RELEASE.md`. |
 | T-02 | MetaEditor build number not recorded | Recorded: **build 6198**. `terminal64.exe` and `MetaEditor64.exe` both carry file version `5.0.0.6198` in the PE version resource, corroborated by 57 occurrences of `6198` in the terminal's own journal. Neither `strings` nor the MetaEditor compile log exposes it, which is why it had gone unrecorded. This also corrected the wiki's unattested "build 6193". |
 | T-05 | Supported build range undeclared | Closed as not a defect. The range is a statement about what has been exercised, and that statement is on [Known Limitations](Known-Limitations): build 6198 only. |
@@ -33,6 +32,10 @@ Kept only long enough to orient a reader. The evidence is in the repository, not
 - Limitations that are *accepted properties* of the product rather than open work belong on
   [Known Limitations](Known-Limitations), not here. A limitation becomes an item on this page only when
   someone intends to change it.
-- **Work happens in one repository.** A correction that belongs in another repository — including the
-  `TinyTitan` master behind `RELEASE.md` — is listed here with the exact change for the owner to apply.
-  It is not applied from here, and `AGENTS.md` says so for every agent harness.
+- **Work happens in one repository.** A correction that belongs in another one — including the
+  `TinyTitan` master behind `RELEASE.md` — is listed here with the exact change and applied only when
+  the owner asks for it. `AGENTS.md` states this for every agent harness.
+- **The deployment of `RELEASE.md` is manual.** The tool that generated the copies was removed because
+  it wrote to every repository unconditionally, so there is no drift gate any more: keeping a copy in
+  step with the master is a discipline, and a copy that disagrees with it is a defect. Compare the
+  sections directly when either changes.
