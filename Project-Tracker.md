@@ -36,6 +36,7 @@ Kept only long enough to orient a reader. The evidence is in the repository, not
   the owner with the exact edit, not applied from here. `AGENTS.md` states this for every agent
   harness.
 - **`RELEASE.md` is this repository's own file.** It is edited here and is not deployed from anywhere:
-  there is no master in another repository and nothing outside can overwrite it. The coupling that
-  once existed between this repository and the `TinyTitan` master was removed, and with it the tool
-  that synchronised them.
+  there is no master in another repository and nothing outside can overwrite it. The coupling to a
+  `TinyTitan` master was removed here first, and then from all thirteen active repositories along with
+  the master document and the tool that synchronised it. Every active repository now carries its own
+  release standard, and none depends on another for it.
